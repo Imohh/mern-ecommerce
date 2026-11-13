@@ -69,13 +69,10 @@ const googleAuth = async () => {
                 password: null
               });
 
-              newUser.save((err, user) => {
-                if (err) {
-                  return done(err, false);
-                }
-
-                return done(null, user);
-              });
+              newUser
+                .save()
+                .then(user => done(null, user))
+                .catch(err => done(err, false));
             })
             .catch(err => {
               return done(err, false);
@@ -121,13 +118,10 @@ const facebookAuth = async () => {
                 password: null
               });
 
-              newUser.save((err, user) => {
-                if (err) {
-                  return done(err, false);
-                }
-
-                return done(null, user);
-              });
+              newUser
+                .save()
+                .then(user => done(null, user))
+                .catch(err => done(err, false));
             })
             .catch(err => {
               return done(err, false);

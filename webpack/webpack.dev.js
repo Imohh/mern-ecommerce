@@ -1,6 +1,6 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const webpackMerge = require('webpack-merge');
+const { merge } = require('webpack-merge');
 
 const common = require('./webpack.common');
 
@@ -20,42 +20,29 @@ const config = {
         use: [
           'style-loader',
           {
-            loader: 'css-loader'
+            loader: 'css-loader',
+            // root-relative urls (/images/...) are served from client/public; leave them as-is
+            options: { url: { filter: url => !url.startsWith('/') } }
           },
           {
             loader: 'postcss-loader',
-            options: {
-              plugins: () => [require('autoprefixer')]
-            }
+            options: { postcssOptions: { plugins: ['autoprefixer'] } }
           },
           {
-            loader: 'sass-loader'
+            loader: 'sass-loader',
+            options: { sassOptions: { quietDeps: true } }
           }
         ]
       },
       {
-        test: /\.(png|jpg|jpeg|gif|svg|ico)$/,
-        use: [
-          {
-            loader: 'file-loader',
-            options: {
-              outputPath: 'images',
-              name: '[name].[ext]'
-            }
-          }
-        ]
+        test: /\.(png|jpe?g|gif|ico|webp)$/i,
+        type: 'asset/resource',
+        generator: { filename: 'images/[name][ext]' }
       },
       {
         test: /\.(woff(2)?|ttf|eot|svg)(\?v=\d+\.\d+\.\d+)?$/,
-        use: [
-          {
-            loader: 'file-loader',
-            options: {
-              outputPath: 'fonts',
-              name: '[name].[ext]'
-            }
-          }
-        ]
+        type: 'asset/resource',
+        generator: { filename: 'fonts/[name][ext]' }
       }
     ]
   },
@@ -68,16 +55,12 @@ const config = {
   devServer: {
     port: 8080,
     open: true,
-    inline: true,
     compress: true,
     hot: true,
-    disableHostCheck: false,
     historyApiFallback: true,
-    proxy: {
-      '/api': 'http://localhost:3000'
-    }
+    proxy: [{ context: ['/api'], target: 'http://localhost:3000' }]
   },
   devtool: 'eval-source-map'
 };
 
-module.exports = webpackMerge(common, config);
+module.exports = merge(common, config);

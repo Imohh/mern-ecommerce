@@ -8,13 +8,9 @@ const { database } = keys;
 const setupDB = async () => {
   try {
     // Connect to MongoDB
-    mongoose.set('useCreateIndex', true);
+    mongoose.set('strictQuery', true);
     mongoose
-      .connect(database.url, {
-        useNewUrlParser: true,
-        useUnifiedTopology: true,
-        useFindAndModify: false
-      })
+      .connect(database.url)
       .then(() =>
         console.log(`${chalk.green('✓')} ${chalk.blue('MongoDB Connected!')}`)
       )

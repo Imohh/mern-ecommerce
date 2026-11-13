@@ -1,23 +1,20 @@
 const path = require('path');
-const webpack = require('webpack');
 const TerserPlugin = require('terser-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+const CssMinimizerPlugin = require('css-minimizer-webpack-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const WebpackPwaManifest = require('webpack-pwa-manifest');
-const OptimizeCssAssetsPlugin = require('optimize-css-assets-webpack-plugin');
-const webpackMerge = require('webpack-merge');
+const { merge } = require('webpack-merge');
 
 const common = require('./webpack.common');
 
 const CURRENT_WORKING_DIR = process.cwd();
-const NODE_ENV = process.env.NODE_ENV;
-const BASE_API_URL = process.env.BASE_API_URL;
 
 const config = {
   mode: 'production',
   output: {
     path: path.join(CURRENT_WORKING_DIR, './dist'),
-    filename: 'js/[name].[hash].js',
+    filename: 'js/[name].[contenthash].js',
     publicPath: '/'
   },
   module: {
@@ -27,44 +24,33 @@ const config = {
         use: [
           MiniCssExtractPlugin.loader,
           {
-            loader: 'css-loader'
+            loader: 'css-loader',
+            // root-relative urls (/images/...) are served from client/public; leave them as-is
+            options: { url: { filter: url => !url.startsWith('/') } }
           },
           {
             loader: 'postcss-loader',
-            options: {
-              plugins: () => [require('cssnano'), require('autoprefixer')]
-            }
+            options: { postcssOptions: { plugins: ['autoprefixer'] } }
           },
           {
-            loader: 'sass-loader'
+            loader: 'sass-loader',
+            options: {
+              sassOptions: {
+                quietDeps: true
+              }
+            }
           }
         ]
       },
       {
-        test: /\.(png|jpg|jpeg|gif|svg|ico)$/,
-        use: [
-          {
-            loader: 'file-loader',
-            options: {
-              outputPath: 'images',
-              publicPath: '../images',
-              name: '[name].[hash].[ext]'
-            }
-          }
-        ]
+        test: /\.(png|jpe?g|gif|ico|webp)$/i,
+        type: 'asset/resource',
+        generator: { filename: 'images/[name].[contenthash][ext]' }
       },
       {
         test: /\.(woff(2)?|ttf|eot|svg)(\?v=\d+\.\d+\.\d+)?$/,
-        use: [
-          {
-            loader: 'file-loader',
-            options: {
-              outputPath: 'fonts',
-              publicPath: '../fonts',
-              name: '[name].[hash].[ext]'
-            }
-          }
-        ]
+        type: 'asset/resource',
+        generator: { filename: 'fonts/[name].[contenthash][ext]' }
       }
     ]
   },
@@ -97,27 +83,19 @@ const config = {
     minimizer: [
       new TerserPlugin({
         terserOptions: {
-          warnings: false,
-          compress: {
-            comparisons: false
-          },
-          parse: {},
+          compress: { comparisons: false },
           mangle: true,
-          output: {
-            comments: false,
-            ascii_only: true
-          }
+          output: { comments: false, ascii_only: true }
+        }
+      }),
+      new CssMinimizerPlugin({
+        minimizerOptions: {
+          preset: ['default', { discardComments: { removeAll: true } }]
         }
       })
     ]
   },
   plugins: [
-    new webpack.DefinePlugin({
-      'process.env': {
-        NODE_ENV: JSON.stringify(NODE_ENV),
-        BASE_API_URL: JSON.stringify(BASE_API_URL)
-      }
-    }),
     new HtmlWebpackPlugin({
       template: path.join(CURRENT_WORKING_DIR, 'client/public/index.html'),
       inject: true,
@@ -135,7 +113,7 @@ const config = {
       }
     }),
     new MiniCssExtractPlugin({
-      filename: 'css/[name].[hash].css'
+      filename: 'css/[name].[contenthash].css'
     }),
     new WebpackPwaManifest({
       name: 'MERN Store',
@@ -158,16 +136,8 @@ const config = {
           ios: true
         }
       ]
-    }),
-    new OptimizeCssAssetsPlugin({
-      assetNameRegExp: /\.css$/g,
-      cssProcessor: require('cssnano'),
-      cssProcessorPluginOptions: {
-        preset: ['default', { discardComments: { removeAll: true } }]
-      },
-      canPrint: true
     })
   ]
 };
 
-module.exports = webpackMerge(common, config);
+module.exports = merge(common, config);
