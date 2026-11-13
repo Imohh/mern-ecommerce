@@ -4,64 +4,125 @@
  *
  */
 
-import React, {Component} from 'react';
+import React from 'react';
 
 import { connect } from 'react-redux';
-import { Link, NavLink as ActiveLink, withRouter } from 'react-router-dom';
+import { Link, NavLink, withRouter } from 'react-router-dom';
 import Autosuggest from 'react-autosuggest';
 import AutosuggestHighlightMatch from 'autosuggest-highlight/match';
 import AutosuggestHighlightParse from 'autosuggest-highlight/parse';
-import {
-  Container,
-  Row,
-  Col,
-  Navbar,
-  Nav,
-  NavItem,
-  NavLink,
-  UncontrolledDropdown,
-  Dropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem
-} from 'reactstrap';
 
 import actions from '../../actions';
 
-import Button from '../../components/Common/Button';
-import CartIcon from '../../components/Common/CartIcon';
-import { BarsIcon } from '../../components/Common/Icon';
-import MiniBrand from '../../components/Store//MiniBrand';
-import logo from "../../images/logo.png"
-import man from "../../images/man.png"
-import woman from "../../images/woman.png"
+import {
+  SearchLine,
+  UserLine,
+  HeartLine,
+  BagLine,
+  MenuLine,
+  CloseLine,
+  ArrowLine
+} from '../../components/Common/Icon/Line';
+import logo from '../../images/logo.png';
+import man from '../../images/man.png';
+import woman from '../../images/woman.png';
 import Menu from '../NavigationMenu';
 import Cart from '../Cart';
 
-class Navigation extends React.PureComponent {
+const POUND = '£';
 
+const PRIMARY_LINKS = [
+  { name: 'Shop', to: '/shop' },
+  { name: 'About', to: '/about' },
+  { name: 'Contact', to: '/contact' }
+];
+
+const FEATURED_LINKS = [
+  { name: 'Female aso-oke suits', to: '/shop/brand/aso-oke' },
+  { name: 'Sheikh agbada & cap', to: '/shop/brand/agbada' },
+  { name: "D' men dem collection", to: '/shop' },
+  { name: 'Matching family fits', to: '/shop' }
+];
+
+class Navigation extends React.PureComponent {
   constructor(props) {
     super(props);
     this.state = {
-      showDropdown: false
+      isMegaOpen: false,
+      isSearchOpen: false,
+      isHidden: false,
+      isScrolled: false
     };
+    this.lastScrollY = 0;
+    this.ticking = false;
   }
-
-  toggleDropdown = () => {
-    this.setState(prevState => ({
-      showDropdown: !prevState.showDropdown
-    }));
-  };
 
   componentDidMount() {
     this.props.fetchStoreBrands();
     this.props.fetchStoreCategories();
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+    document.addEventListener('keydown', this.onKeyDown);
   }
 
-  toggleBrand() {
-    this.props.fetchStoreBrands();
-    this.props.toggleBrand();
+  componentDidUpdate(prevProps, prevState) {
+    // close transient panels whenever the route changes
+    if (prevProps.location.pathname !== this.props.location.pathname) {
+      this.setState({ isMegaOpen: false, isSearchOpen: false });
+    }
+
+    const overlayOpen =
+      this.state.isSearchOpen || this.props.isCartOpen || this.props.isMenuOpen;
+    document.body.classList.toggle('has-overlay', overlayOpen);
+
+    if (!prevState.isSearchOpen && this.state.isSearchOpen) {
+      // wait for the overlay transition to start before focusing
+      setTimeout(() => {
+        const input = document.querySelector('.search-overlay input');
+        if (input) input.focus();
+      }, 120);
+    }
   }
+
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this.onScroll);
+    document.removeEventListener('keydown', this.onKeyDown);
+    document.body.classList.remove('has-overlay');
+  }
+
+  onScroll = () => {
+    if (this.ticking) return;
+    this.ticking = true;
+    window.requestAnimationFrame(() => {
+      const y = window.scrollY;
+      const goingDown = y > this.lastScrollY;
+      this.setState({
+        isScrolled: y > 8,
+        // only hide once we're past the header and not while a panel is open
+        isHidden: goingDown && y > 160 && !this.state.isMegaOpen
+      });
+      this.lastScrollY = y;
+      this.ticking = false;
+    });
+  };
+
+  onKeyDown = e => {
+    if (e.key !== 'Escape') return;
+    if (this.state.isSearchOpen || this.state.isMegaOpen) {
+      this.setState({ isSearchOpen: false, isMegaOpen: false });
+    }
+    if (this.props.isCartOpen) this.props.toggleCart();
+    if (this.props.isMenuOpen) this.props.toggleMenu();
+  };
+
+  toggleMega = () => {
+    this.setState(prev => ({ isMegaOpen: !prev.isMegaOpen }));
+  };
+
+  closeMega = () => this.setState({ isMegaOpen: false });
+
+  openSearch = () => this.setState({ isSearchOpen: true, isMegaOpen: false });
+
+  closeSearch = () => this.setState({ isSearchOpen: false });
 
   toggleMenu() {
     this.props.fetchStoreCategories();
@@ -72,54 +133,35 @@ class Navigation extends React.PureComponent {
     return suggestion.name;
   }
 
-  renderSuggestion(suggestion, { query, isHighlighted }) {
-    const BoldName = (suggestion, query) => {
-      const matches = AutosuggestHighlightMatch(suggestion.name, query);
-      const parts = AutosuggestHighlightParse(suggestion.name, matches);
-
-      return (
-        <div>
-          {parts.map((part, index) => {
-            const className = part.highlight
-              ? 'react-autosuggest__suggestion-match'
-              : null;
-            return (
-              <span className={className} key={index}>
-                {part.text}
-              </span>
-            );
-          })}
-        </div>
-      );
-    };
+  renderSuggestion(suggestion, { query }) {
+    const matches = AutosuggestHighlightMatch(suggestion.name, query);
+    const parts = AutosuggestHighlightParse(suggestion.name, matches);
 
     return (
-      <Link to={`/product/${suggestion.slug}`}>
-        <div className='d-flex'>
-          <img
-            className='item-image'
-            src={`${
-              suggestion.img
-                ? suggestion.img
-                : '/images/placeholder-image.png'
-            }`}
-          />
-          <div>
-            <Container>
-              <Row>
-                <Col>
-                  <span className='name'>{BoldName(suggestion, query)}</span>
-                </Col>
-              </Row>
-              <Row>
-                <Col>
-                  <span className='price'>${suggestion.price}</span>
-                </Col>
-              </Row>
-            </Container>
-          </div>
+      <div className='suggestion'>
+        <img
+          className='suggestion__image'
+          alt=''
+          src={suggestion.img ? suggestion.img : '/images/placeholder-image.png'}
+        />
+        <div className='suggestion__body'>
+          <span className='suggestion__name'>
+            {parts.map((part, index) => (
+              <span
+                key={index}
+                className={part.highlight ? 'suggestion__match' : undefined}
+              >
+                {part.text}
+              </span>
+            ))}
+          </span>
+          <span className='suggestion__price'>
+            {POUND}
+            {suggestion.price}
+          </span>
         </div>
-      </Link>
+        <ArrowLine size={18} className='suggestion__arrow' />
+      </div>
     );
   }
 
@@ -127,318 +169,255 @@ class Navigation extends React.PureComponent {
     const {
       history,
       authenticated,
-      user,
       cartItems,
       brands,
-      categories,
       signOut,
       isMenuOpen,
       isCartOpen,
-      isBrandOpen,
       toggleCart,
       toggleMenu,
       searchValue,
       suggestions,
       onSearch,
       onSuggestionsFetchRequested,
-      onSuggestionsClearRequested,
+      onSuggestionsClearRequested
     } = this.props;
 
-    const { showDropdown } = this.state;
+    const { isMegaOpen, isSearchOpen, isHidden, isScrolled } = this.state;
+    const cartCount = cartItems.length;
 
     const inputProps = {
-      placeholder: 'Search Products',
+      placeholder: 'Search agbada, kaftan, aso-oke…',
       value: searchValue,
+      'aria-label': 'Search products',
       onChange: (_, { newValue }) => {
         onSearch(newValue);
       }
     };
 
-    const handleCategoryClick = () => {
-      this.props.toggleMenu();
-    };
+    const headerClass = [
+      'site-header',
+      isHidden ? 'is-hidden' : '',
+      isScrolled ? 'is-scrolled' : '',
+      isMegaOpen ? 'is-mega-open' : ''
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     return (
-
       <>
+        <div className='announcement'>
+          <p>Free shipping on orders over £120 in the UK</p>
+        </div>
 
-          <div className="navbar-top">
-            <p>free shipping on orders more than $120 in the uk</p>
-          </div>
-          <div className="second-nav">
-            <div className="row">
-              <div className="col-lg-3 col-md-3 d-flex justify-content-end" style={{margin: "auto"}}>
-                <a href="/">
-                  <img src={logo} style={{ width: "200px", height: "auto" }} alt="logo" />
-                </a>
-              </div>
-              <div className="col-lg-6 col-md-6 d-flex">
-                <Autosuggest
-                  suggestions={suggestions}
-                  onSuggestionsFetchRequested={onSuggestionsFetchRequested}
-                  onSuggestionsClearRequested={onSuggestionsClearRequested}
-                  getSuggestionValue={this.getSuggestionValue}
-                  renderSuggestion={this.renderSuggestion}
-                  inputProps={inputProps}
-                  onSuggestionSelected={(_, item) => {
-                    history.push(`/product/${item.suggestion.slug}`);
-                  }}
-                  className="autosuggest-container"
-                  renderInputComponent={inputProps => (
-                    <input {...inputProps} className="autosuggest-input" 
-                      style={{width: "450px", height: "10px", marginRight: "8px"}} />
-                  )}
-                />
-                <button className="homepage-butt" onClick={() => onSearch(inputProps.value)}>search</button>
-              </div>
-              <div className="col-lg-3 col-md-3" style={{margin: "auto"}}>
-                <ul className="horizontal-list">
-                  <li><a href="https://instagram.com/eminencebygtx" target="_blank"><img src="https://img.icons8.com/material-outlined/24/null/instagram-new--v1.png"/></a></li>
-                  <li><a href="https://facebook.com/eminence" target="_blank"><img src="https://img.icons8.com/windows/24/null/facebook-f--v1.png"/></a></li>
-                  <li><a href="https://wa.me/+447759962526" target="_blank"><img width="24" height="24" src="https://img.icons8.com/material-sharp/24/whatsapp--v1.png" alt="whatsapp--v1"/></a></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div className="third-nav">
-            <div className="row">
-              <div className="col-lg-3" style={{margin: "auto"}}>
-                <button className="nav-category" onClick={this.toggleDropdown}>all categories</button>
-              </div>
-              <div className="col-lg-6 d-flex justify-content-center" style={{margin: "auto"}}>
-                <ul className="horizontals-list d-flex justify-content-center">
-                  <li><a href="/">home</a></li>
-                  <li><a href="/shop">shop</a></li>
-                  <li><a href="">custom</a></li>
-                  <li><a href="">media</a></li>
-                  <li><a href="/about">about</a></li>
-                  <li><a href="/contact">contact</a></li>
-                </ul>
-              </div>
-              <div className="col-lg-3 d-flex justify-content-end" style={{margin: "auto"}}>
-                <ul className="horizontal-list">
-                  <li>
-                    <Nav navbar>
-                      {authenticated ? (
-                        <UncontrolledDropdown nav inNavbar>
-                          <DropdownToggle nav>
-                            <img width="50" height="50" src="https://img.icons8.com/small/50/user.png" alt="user"/>
-                            {/*<span className="hide-display">{user.firstName ? user.firstName : 'Welcome'}</span>
-                            <span className='fa fa-chevron-down dropdown-caret'></span>*/}
-                          </DropdownToggle>
-                          <DropdownMenu right>
-                            <DropdownItem
-                              onClick={() => history.push('/dashboard')}
-                            >
-                              Dashboard
-                            </DropdownItem>
-                            <DropdownItem onClick={signOut}>Sign Out</DropdownItem>
-                          </DropdownMenu>
-                        </UncontrolledDropdown>
-                      ) : (
-                        <UncontrolledDropdown nav inNavbar>
-                          <DropdownToggle nav>
-                            <img width="50" height="50" src="https://img.icons8.com/small/50/user.png" alt="user"/>
-                            {/*<span className="hide-display">Welcome!</span>
-                            <span className='fa fa-chevron-down dropdown-caret hide-display'></span>*/}
-                          </DropdownToggle>
-                          <DropdownMenu right>
-                            <DropdownItem onClick={() => history.push('/login')}>
-                              Login
-                            </DropdownItem>
-                            <DropdownItem onClick={() => history.push('/register')}>
-                              Sign Up
-                            </DropdownItem>
-                          </DropdownMenu>
-                        </UncontrolledDropdown>
-                      )}
-                    </Nav>
-                  </li>
-                  <li>
-                    {authenticated ? (
-                      <a href="/dashboard/wishlist">
-                        <img width="50" height="50" src="https://img.icons8.com/ios/50/like--v1.png" alt="like--v1"/>
-                      </a>
-                    ) : (
-                      <a href="/login">
-                        <img width="50" height="50" src="https://img.icons8.com/ios/50/like--v1.png" alt="like--v1"/>
-                      </a>
-                    )}
-                  </li>
-
-                  <li>
-                    <CartIcon
-                      className='cart-icon-size'
-                      cartItems={cartItems}
-                      onClick={toggleCart}
-                    />
-                    {/*<a href="" onClick={toggleCart}>
-                      <img width="50" height="50" src="https://img.icons8.com/material-sharp/50/shopping-cart.png" alt="shopping-cart"/>
-                    </a>*/}
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-
-          {/*ALL CATEGORIES NAV*/}
-          {showDropdown && (
-            <div className="full-size-dropdown">
-              <div className="row">
-                <div className="col-lg-3 col-md-3">
-                  <div className="dropdown-title">
-                    <p>all categories</p>
-                  </div>
-                  <ul>
-                    {brands.map((brand, index) => (
-                      <li key={index} className=''>
-                        <a
-                          href={`/shop/brand/${brand.slug}`}
-                        >
-                          {brand.name}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="col-lg-3 col-md-3">
-                  <div className="dropdown-title">
-                    <p>featured</p>
-                  </div>
-                  <ul>
-                    <li><a href="/shop/brand/aso-oke">female aso-oke suits</a></li>
-                    <li><a href="/shop/brand/agbada">sheikh agbada & cap</a></li>
-                    <li><a href="/shop">d' men dem collection</a></li>
-                    <li><a href="/shop">matching family fits</a></li>
-                  </ul>
-                </div>
-                <div className="col-lg-6 col-md-6">
-                  <div className="row dropdown-image">
-                    <div className="col-lg-6 col-md-6">
-                      <a href="/shop/brand/aso-oke">
-                        <img src={woman} alt="woman in aso oke" />
-                        <p>female aso-oke suits</p>
-                      </a>
-                    </div>
-                    <div className="col-lg-6 col-md-6">
-                      <a href="/shop/brand/agbada">
-                        <img src={man} alt="man in agbada" />
-                        <p>sheikh agbada & cap</p>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-
-
-          {/*MOBILE MENU*/}
-          <div className="mobile-menu">
-            <div>
-              <Button
-                variant='empty'
-                className='nav-btn'
-                ariaLabel='open the menu'
-                icon={<BarsIcon />}
+        <header className={headerClass}>
+          <div className='site-header__inner'>
+            <div className='site-header__left'>
+              <button
+                type='button'
+                className='icon-btn site-header__menu-btn'
+                aria-label='Open menu'
+                aria-expanded={isMenuOpen}
                 onClick={() => this.toggleMenu()}
-              />
+              >
+                <MenuLine />
+              </button>
+
+              <nav className='primary-nav' aria-label='Primary'>
+                <button
+                  type='button'
+                  className={`primary-nav__link primary-nav__trigger${
+                    isMegaOpen ? ' is-active' : ''
+                  }`}
+                  aria-expanded={isMegaOpen}
+                  aria-controls='mega-menu'
+                  onClick={this.toggleMega}
+                >
+                  Collections
+                  <span className='primary-nav__caret' aria-hidden='true' />
+                </button>
+                {PRIMARY_LINKS.map(link => (
+                  <NavLink
+                    key={link.name}
+                    to={link.to}
+                    className='primary-nav__link'
+                    activeClassName='is-active'
+                  >
+                    {link.name}
+                  </NavLink>
+                ))}
+              </nav>
             </div>
-            <div>
-              <a href="/">
-                <img src={logo} style={{ width: "200px", height: "auto" }} alt="logo" />
-              </a>
-            </div>
-            <div className='header-links cart-icon-nav'>
-              <CartIcon
-                className=''
-                style={{ marginTop: "30px" }}
-                cartItems={cartItems}
+
+            <Link to='/' className='site-header__logo' aria-label='Eminence home'>
+              <img src={logo} alt='Eminence' />
+            </Link>
+
+            <div className='site-header__actions'>
+              <button
+                type='button'
+                className='icon-btn'
+                aria-label='Search'
+                onClick={this.openSearch}
+              >
+                <SearchLine />
+              </button>
+
+              <div className='account-menu'>
+                <Link
+                  to={authenticated ? '/dashboard' : '/login'}
+                  className='icon-btn'
+                  aria-label={authenticated ? 'Your account' : 'Sign in'}
+                >
+                  <UserLine />
+                </Link>
+                <div className='account-menu__panel' role='menu'>
+                  {authenticated ? (
+                    <>
+                      <Link role='menuitem' to='/dashboard'>
+                        Dashboard
+                      </Link>
+                      <Link role='menuitem' to='/dashboard/orders'>
+                        Orders
+                      </Link>
+                      <button role='menuitem' type='button' onClick={signOut}>
+                        Sign out
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link role='menuitem' to='/login'>
+                        Sign in
+                      </Link>
+                      <Link role='menuitem' to='/register'>
+                        Create account
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <Link
+                to={authenticated ? '/dashboard/wishlist' : '/login'}
+                className='icon-btn hide-mobile'
+                aria-label='Wishlist'
+              >
+                <HeartLine />
+              </Link>
+
+              <button
+                type='button'
+                className='icon-btn bag-btn'
+                aria-label={
+                  cartCount > 0
+                    ? `Bag, ${cartCount} item${cartCount > 1 ? 's' : ''}`
+                    : 'Bag, empty'
+                }
                 onClick={toggleCart}
-              />
+              >
+                <BagLine />
+                {cartCount > 0 && (
+                  <span className='bag-btn__count' key={cartCount}>
+                    {cartCount >= 99 ? '99+' : cartCount}
+                  </span>
+                )}
+              </button>
             </div>
           </div>
 
-
-
-          {/*<nav className="navbar navbar-expand-lg fixed-top">
-            <Button
-              variant='empty'
-              className='nav-btn'
-              ariaLabel='open the menu'
-              icon={<BarsIcon />}
-              onClick={() => this.toggleMenu()}
-            />
-
-            <div className="interior">
-              <a className="btn" href="#open-modal">
-                <img 
-                  className="search-icon" 
-                  width="24" 
-                  height="24" 
-                  src="https://img.icons8.com/ios-glyphs/24/search--v1.png" 
-                  alt="search--v1"
-                />
-              </a>
-            </div>
-
-              <a className="navbar-brand mx-auto" href="/">eminence</a>
-              
-
-              
-
-              <div className="form-inline my-4 my-lg-0">
-                <Nav navbar>
-                  {authenticated ? (
-                    <UncontrolledDropdown nav inNavbar>
-                      <DropdownToggle nav>
-                        <img className="account-image" width="30" height="30" src="https://img.icons8.com/small/30/user.png" alt="user"/>
-                        <span className="hide-display">{user.firstName ? user.firstName : 'Welcome'}</span>
-                        <span className='fa fa-chevron-down dropdown-caret'></span>
-                      </DropdownToggle>
-                      <DropdownMenu right>
-                        <DropdownItem
-                          onClick={() => history.push('/dashboard')}
-                        >
-                          Dashboard
-                        </DropdownItem>
-                        <DropdownItem onClick={signOut}>Sign Out</DropdownItem>
-                      </DropdownMenu>
-                    </UncontrolledDropdown>
-                  ) : (
-                    <UncontrolledDropdown nav inNavbar>
-                      <DropdownToggle nav>
-                        <img className="account-image" width="24" height="24" src="https://img.icons8.com/small/24/user.png" alt="user"/>
-                        <span className="hide-display">Welcome!</span>
-                        <span className='fa fa-chevron-down dropdown-caret hide-display'></span>
-                      </DropdownToggle>
-                      <DropdownMenu right>
-                        <DropdownItem onClick={() => history.push('/login')}>
-                          Login
-                        </DropdownItem>
-                        <DropdownItem onClick={() => history.push('/register')}>
-                          Sign Up
-                        </DropdownItem>
-                      </DropdownMenu>
-                    </UncontrolledDropdown>
-                  )}
-                </Nav>
-                <div className='header-links cart-icon-nav'>
-                  <CartIcon
-                    className=''
-                    cartItems={cartItems}
-                    onClick={toggleCart}
-                  />
-                </div>
+          {/* COLLECTIONS MEGA MENU */}
+          <div
+            id='mega-menu'
+            className={`mega-menu${isMegaOpen ? ' is-open' : ''}`}
+            aria-hidden={!isMegaOpen}
+          >
+            <div className='mega-menu__inner'>
+              <div className='mega-menu__col'>
+                <p className='eyebrow'>All categories</p>
+                <ul className='mega-menu__list'>
+                  {brands.map((brand, index) => (
+                    <li key={brand.slug} style={{ '--i': index }}>
+                      <Link
+                        to={`/shop/brand/${brand.slug}`}
+                        onClick={this.closeMega}
+                        tabIndex={isMegaOpen ? 0 : -1}
+                      >
+                        {brand.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
-          </nav>*/}
+              <div className='mega-menu__col'>
+                <p className='eyebrow'>Featured</p>
+                <ul className='mega-menu__list'>
+                  {FEATURED_LINKS.map((link, index) => (
+                    <li key={link.name} style={{ '--i': index }}>
+                      <Link
+                        to={link.to}
+                        onClick={this.closeMega}
+                        tabIndex={isMegaOpen ? 0 : -1}
+                      >
+                        {link.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <Link
+                to='/shop/brand/aso-oke'
+                className='mega-menu__feature'
+                onClick={this.closeMega}
+                tabIndex={isMegaOpen ? 0 : -1}
+              >
+                <span className='mega-menu__image'>
+                  <img src={woman} alt='Woman in aso-oke' />
+                </span>
+                <span className='mega-menu__caption'>Female aso-oke suits</span>
+              </Link>
+              <Link
+                to='/shop/brand/agbada'
+                className='mega-menu__feature'
+                onClick={this.closeMega}
+                tabIndex={isMegaOpen ? 0 : -1}
+              >
+                <span className='mega-menu__image'>
+                  <img src={man} alt='Man in agbada' />
+                </span>
+                <span className='mega-menu__caption'>Sheikh agbada & cap</span>
+              </Link>
+            </div>
+          </div>
+        </header>
 
-          
-          <div id="open-modal" className="modal-window">
-            <div>
-              <a href="#" title="Close" className="modal-close">Close</a>
+        <div
+          className={`scrim${isMegaOpen ? ' is-visible' : ''}`}
+          onClick={this.closeMega}
+          aria-hidden='true'
+        />
+
+        {/* SEARCH OVERLAY */}
+        <div
+          className={`search-overlay${isSearchOpen ? ' is-open' : ''}`}
+          role='dialog'
+          aria-modal='true'
+          aria-label='Search'
+          aria-hidden={!isSearchOpen}
+        >
+          <div className='search-overlay__inner'>
+            <div className='search-overlay__top'>
+              <p className='eyebrow'>Search</p>
+              <button
+                type='button'
+                className='icon-btn'
+                aria-label='Close search'
+                onClick={this.closeSearch}
+              >
+                <CloseLine />
+              </button>
+            </div>
+            <div className='search-overlay__field'>
+              <SearchLine size={34} />
               <Autosuggest
                 suggestions={suggestions}
                 onSuggestionsFetchRequested={onSuggestionsFetchRequested}
@@ -447,42 +426,48 @@ class Navigation extends React.PureComponent {
                 renderSuggestion={this.renderSuggestion}
                 inputProps={inputProps}
                 onSuggestionSelected={(_, item) => {
+                  this.closeSearch();
                   history.push(`/product/${item.suggestion.slug}`);
                 }}
               />
             </div>
-          </div>
-          <div
-            className={isCartOpen ? 'mini-cart-open' : 'hidden-mini-cart'}
-            aria-hidden={`${isCartOpen ? false : true}`}
-          >
-            <div className='mini-cart'>
-              <Cart />
+            <div className='search-overlay__hints'>
+              <span>Popular:</span>
+              {['agbada', 'kaftan', 'aso-oke', 'senator'].map(term => (
+                <button
+                  key={term}
+                  type='button'
+                  className='chip'
+                  onClick={() => onSearch(term)}
+                >
+                  {term}
+                </button>
+              ))}
             </div>
-            <div
-              className={
-                isCartOpen ? 'drawer-backdrop dark-overflow' : 'drawer-backdrop'
-              }
-              onClick={toggleCart}
-            />
           </div>
+        </div>
 
-          
-          <div
-            className={isMenuOpen ? 'mini-menu-open' : 'hidden-mini-menu'}
-            aria-hidden={`${isMenuOpen ? false : true}`}
-          >
-            <div className='mini-menu'>
-              <Menu brands={brands} />
-            </div>
-            <div
-              className={
-                isMenuOpen ? 'drawer-backdrop dark-overflow' : 'drawer-backdrop'
-              }
-              onClick={toggleMenu}
-            />
+        {/* CART DRAWER */}
+        <div
+          className={`drawer drawer--right${isCartOpen ? ' is-open' : ''}`}
+          aria-hidden={!isCartOpen}
+        >
+          <div className='drawer__panel' role='dialog' aria-label='Shopping bag'>
+            <Cart />
           </div>
+          <div className='drawer__backdrop' onClick={toggleCart} />
+        </div>
 
+        {/* MOBILE MENU DRAWER */}
+        <div
+          className={`drawer drawer--left${isMenuOpen ? ' is-open' : ''}`}
+          aria-hidden={!isMenuOpen}
+        >
+          <div className='drawer__panel' role='dialog' aria-label='Menu'>
+            <Menu brands={brands} onSearch={this.openSearch} />
+          </div>
+          <div className='drawer__backdrop' onClick={toggleMenu} />
+        </div>
       </>
     );
   }

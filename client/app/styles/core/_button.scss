@@ -8,11 +8,10 @@ button[type='reset'],
 button {
   border: none;
   background: transparent;
-  color: $font-custom-color !important;
+  color: inherit;
   font-size: $font-size-small;
   font-weight: $font-weight-medium;
   text-decoration: none;
-  text-transform: capitalize;
   cursor: pointer;
 
   &:focus {

@@ -1,0 +1,439 @@
+// ─────────────────────────────────────────────────────────────
+// Buttons + form fields
+// ─────────────────────────────────────────────────────────────
+
+// Fill-sweep buttons: a pseudo layer slides up behind the label on hover.
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 54px;
+  padding: 0 30px;
+  border: 1px solid var(--ink) !important;
+  border-radius: var(--radius);
+  overflow: hidden;
+  isolation: isolate;
+  font-family: var(--font-sans);
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out), transform var(--dur-1) ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: translateY(101%);
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  span,
+  svg {
+    position: relative;
+    color: inherit !important;
+    font-size: inherit !important;
+  }
+
+  svg {
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  @include hover {
+    &::before {
+      transform: translateY(0);
+    }
+
+    svg {
+      transform: translateX(4px);
+    }
+  }
+
+  &:active {
+    transform: scale(0.985);
+  }
+
+  &:disabled,
+  &.is-disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  &--solid {
+    background: var(--ink) !important;
+    color: var(--paper) !important;
+
+    &::before {
+      background: var(--clay);
+    }
+
+    @include hover {
+      border-color: var(--clay) !important;
+    }
+  }
+
+  &--ghost {
+    background: transparent !important;
+    color: var(--ink) !important;
+
+    &::before {
+      background: var(--ink);
+    }
+
+    @include hover {
+      color: var(--paper) !important;
+    }
+  }
+
+  &--light {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    border-color: var(--paper) !important;
+
+    &::before {
+      background: var(--clay);
+    }
+
+    @include hover {
+      color: var(--paper) !important;
+      border-color: var(--clay) !important;
+    }
+  }
+
+  &--text {
+    height: 44px;
+    border-color: transparent !important;
+    background: transparent !important;
+    color: var(--ink) !important;
+
+    &::before {
+      display: none;
+    }
+
+    span {
+      background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
+        no-repeat;
+      transition: background-size var(--dur-2) var(--ease-out);
+      padding-bottom: 2px;
+    }
+
+    @include hover {
+      span {
+        background-size: 100% 1px;
+      }
+    }
+  }
+
+  &--block {
+    width: 100%;
+  }
+}
+
+// ── form fields (Common/Input) ─────────────────────────────────
+.input-box,
+.select-box {
+  margin-bottom: 18px;
+
+  > label {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .invalid-message {
+    font-size: 12px;
+    color: var(--danger) !important;
+  }
+
+  &.invalid .invalid-message {
+    margin-top: 6px;
+  }
+}
+
+.input-text-block {
+  position: relative;
+  display: flex;
+  gap: 8px;
+}
+
+input[type='text'],
+input[type='number'],
+input[type='password'],
+input[type='email'],
+input[type='file'],
+textarea,
+.input-text {
+  width: 100%;
+  height: 50px;
+  padding: 0 16px !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  transition: border-color var(--dur-1) ease, box-shadow var(--dur-1) ease;
+
+  &::placeholder {
+    color: #a39b8e;
+  }
+
+  @include hover {
+    border-color: var(--ink) !important;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--ink) !important;
+    box-shadow: 0 0 0 3px rgba(181, 64, 31, 0.18) !important;
+  }
+}
+
+textarea {
+  height: auto;
+  min-height: 120px;
+  padding: 14px 16px !important;
+}
+
+.input-box.invalid .input-text,
+.input-box.invalid textarea {
+  border-color: var(--danger) !important;
+}
+
+// newsletter: input with an inline submit
+.newsletter-form {
+  .input-box {
+    margin: 0;
+  }
+
+  .input-text-block {
+    gap: 0;
+  }
+
+  .input-text {
+    border-right: 0 !important;
+  }
+
+  // doubled class: outranks the legacy admin variants in _dashboard.scss
+  .input-btn.input-btn {
+    flex-shrink: 0;
+    height: 50px;
+    padding: 0 22px !important;
+    border-radius: 0 var(--radius) var(--radius) 0 !important;
+    background: var(--ink) !important;
+    border: 1px solid var(--ink) !important;
+    transition: background-color var(--dur-2) var(--ease-out);
+
+    .btn-text {
+      color: var(--paper) !important;
+      font-size: 11px !important;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    @include hover {
+      background: var(--clay) !important;
+      border-color: var(--clay) !important;
+    }
+  }
+}
+
+// password show/hide
+.password-field {
+  position: relative;
+
+  .input-text {
+    padding-right: 52px !important;
+  }
+
+  &__toggle {
+    position: absolute;
+    right: 6px;
+    top: 33px; // label (24px) + half of (50px input - 32px button)
+    width: 40px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: var(--muted) !important;
+    cursor: pointer;
+
+    @include hover {
+      color: var(--ink) !important;
+    }
+  }
+}
+
+// social sign-in buttons
+.signup-provider {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  height: auto !important;
+  padding: 0 !important;
+
+  @include below($bp-sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .google-btn,
+  .facebook-btn {
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0;
+    padding: 0 12px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 50px;
+    margin: 0 !important;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--white) !important;
+    color: var(--ink) !important;
+    transition: border-color var(--dur-1) ease, background-color var(--dur-1) ease;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .btn-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink) !important;
+    }
+
+    @include hover {
+      border-color: var(--ink);
+      background: var(--paper) !important;
+    }
+  }
+}
+
+// stepper
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+
+  button {
+    width: 46px;
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent !important;
+    color: var(--ink) !important;
+    cursor: pointer;
+    transition: background-color var(--dur-1) ease;
+
+    @include hover {
+      background: var(--paper-2) !important;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+    }
+  }
+
+  &__value {
+    min-width: 44px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// accordion built on <details>
+// (not `.accordion`: react-accessible-accordion's demo CSS styles that globally)
+.details-list {
+  border-bottom: 1px solid var(--line);
+
+  details {
+    border-top: 1px solid var(--line);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 0;
+    list-style: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '+';
+      font-size: 20px;
+      font-weight: 300;
+      line-height: 1;
+      transition: transform var(--dur-2) var(--ease-out);
+    }
+  }
+
+  details[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  details[open] .details-list__body {
+    animation: fade-up var(--dur-2) var(--ease-out);
+  }
+
+  &__body {
+    padding: 0 0 20px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+
+    p {
+      margin: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+  }
+}
+
+// spinner (Common/LoadingIndicator)
+.spinner-container.overlay {
+  z-index: 1500;
+}
+
+.spinner {
+  width: 36px !important;
+  height: 36px !important;
+  border: 2px solid var(--paper-3) !important;
+  border-top-color: var(--clay) !important;
+  border-radius: 50% !important;
+  animation: spin 0.8s linear infinite !important;
+}

@@ -1,0 +1,324 @@
+// ─────────────────────────────────────────────────────────────
+// Motion system
+// Everything animates transform/opacity/clip-path only (GPU-friendly).
+// One easing family (expo-out) so the whole site moves the same way.
+// ─────────────────────────────────────────────────────────────
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes line-up {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes curtain {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.22);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes shake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(3px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-5px);
+  }
+  40%,
+  60% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes ken-burns {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.16) translate3d(-2%, -2%, 0);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+// route change
+.page-transition {
+  animation: page-in 0.7s var(--ease-out) both;
+}
+
+// scroll reveal (driven by components/Common/Reveal)
+.reveal {
+  transition-delay: var(--reveal-delay, 0ms);
+
+  &--up {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity var(--dur-3) var(--ease-out),
+      transform var(--dur-4) var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  &--fade {
+    opacity: 0;
+    transition: opacity var(--dur-4) var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  // Image wipes up from the bottom, then settles.
+  // The clip lives on the children, never on the observed element itself:
+  // IntersectionObserver treats a fully clipped target as zero-area and
+  // would never report it as visible.
+  &--mask {
+    > * {
+      clip-path: inset(100% 0 0 0);
+      transition: clip-path 1.1s var(--ease-out) var(--reveal-delay, 0ms);
+    }
+
+    img {
+      transform: scale(1.3);
+      transition: transform 1.6s var(--ease-out) var(--reveal-delay, 0ms);
+    }
+  }
+
+  &--scale {
+    > * {
+      clip-path: inset(10% 10% 10% 10%);
+      transition: clip-path 1.3s var(--ease-out) var(--reveal-delay, 0ms);
+    }
+
+    img {
+      transform: scale(1.3);
+      transition: transform 1.8s var(--ease-out) var(--reveal-delay, 0ms);
+    }
+  }
+
+  &--rise {
+    > * {
+      transform: translateY(45%);
+      transition: transform 1.4s var(--ease-out);
+    }
+  }
+
+  &.is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+
+  &--rise.is-revealed > * {
+    transform: none;
+  }
+
+  &--mask.is-revealed,
+  &--scale.is-revealed {
+    > * {
+      clip-path: inset(0 0 0 0);
+    }
+
+    // components can set a resting scale (e.g. to crop framed photos)
+    img {
+      transform: scale(var(--img-scale, 1));
+    }
+  }
+}
+
+// marquee
+.marquee {
+  display: flex;
+  overflow: hidden;
+  white-space: nowrap;
+  user-select: none;
+
+  &__track {
+    display: flex;
+    flex-shrink: 0;
+    animation: marquee var(--marquee-duration, 40s) linear infinite;
+  }
+
+  &:hover &__track {
+    animation-play-state: paused;
+  }
+
+  &__group {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  &__sep {
+    margin: 0 1.4em;
+    font-size: 0.7em;
+  }
+
+  &--ink {
+    background: var(--ink);
+    color: var(--paper);
+    height: var(--announce-h);
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+
+    .marquee__sep {
+      color: var(--gold);
+    }
+  }
+
+  &--clay {
+    background: var(--clay);
+    color: var(--paper);
+    padding: 22px 0;
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4.6vw, 64px);
+    line-height: 1;
+    text-transform: uppercase;
+
+    .marquee__sep {
+      font-family: var(--font-sans);
+      font-size: 0.4em;
+      color: var(--ink);
+    }
+  }
+}
+
+// skeleton loading
+.skeleton {
+  background: linear-gradient(
+      90deg,
+      var(--paper-2) 0%,
+      var(--paper) 50%,
+      var(--paper-2) 100%
+    )
+    0 0 / 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+
+  &--line {
+    height: 12px;
+    margin-top: 14px;
+    width: 70%;
+
+    &.short {
+      width: 35%;
+    }
+  }
+}
+
+// respect the user's motion preference everywhere
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal,
+  .reveal img,
+  .reveal > * {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .marquee__track {
+    animation: none !important;
+  }
+}

@@ -31,7 +31,7 @@ class Newsletter extends React.PureComponent {
               type={'text'}
               error={formErrors['email']}
               name={'email'}
-              placeholder={'Please Enter Your Email'}
+              placeholder={'Your email address'}
               value={email}
               onInputChange={(name, value) => {
                 newsletterChange(name, value);

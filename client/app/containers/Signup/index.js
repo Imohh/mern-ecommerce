@@ -7,35 +7,26 @@
 import React from 'react';
 
 import { connect } from 'react-redux';
-import { Row, Col } from 'reactstrap';
 import { Redirect, Link } from 'react-router-dom';
 
 import actions from '../../actions';
 
 import Input from '../../components/Common/Input';
-import Button from '../../components/Common/Button';
-import Checkbox from '../../components/Common/Checkbox';
 import LoadingIndicator from '../../components/Common/LoadingIndicator';
 import SignupProvider from '../../components/Common/SignupProvider';
+import AuthLayout from '../../components/Common/AuthLayout';
+import { EyeLine, EyeOffLine } from '../../components/Common/Icon/Line';
+import signupImage from '../Homepage/assets/20230903_015006.jpg';
 
 class Signup extends React.PureComponent {
   constructor(props) {
     super(props);
-    this.state = {
-      showPassword: false,
-      password: ''
-    };
+    this.state = { showPassword: false };
   }
 
   handleTogglePassword = () => {
-    this.setState((prevState) => ({
-      showPassword: !prevState.showPassword
-    }))
-  }
-
-  handlePasswordChange = (event) => {
-    this.setState({ password: event.target.value });
-  }
+    this.setState(prev => ({ showPassword: !prev.showPassword }));
+  };
 
   render() {
     const {
@@ -44,10 +35,8 @@ class Signup extends React.PureComponent {
       formErrors,
       isLoading,
       isSubmitting,
-      isSubscribed,
       signupChange,
-      signUp,
-      subscribeChange
+      signUp
     } = this.props;
 
     if (authenticated) return <Redirect to='/dashboard' />;
@@ -57,133 +46,86 @@ class Signup extends React.PureComponent {
       signUp();
     };
 
-    const { showPassword, password } = this.state;
-
+    const { showPassword } = this.state;
 
     return (
+      <AuthLayout
+        image={signupImage}
+        title='Create account'
+        subtitle='Track your orders and save pieces to your wishlist.'
+      >
+        {isLoading && <LoadingIndicator />}
+        <form onSubmit={handleSubmit} noValidate className='auth__form'>
+          <div className='auth__grid'>
+            <Input
+              type='text'
+              error={formErrors['firstName']}
+              label='First name'
+              name='firstName'
+              placeholder='John'
+              value={signupFormData.firstName}
+              onInputChange={(name, value) => signupChange(name, value)}
+            />
+            <Input
+              type='text'
+              error={formErrors['lastName']}
+              label='Last name'
+              name='lastName'
+              placeholder='Doe'
+              value={signupFormData.lastName}
+              onInputChange={(name, value) => signupChange(name, value)}
+            />
+          </div>
+          <Input
+            type='text'
+            error={formErrors['email']}
+            label='Email'
+            name='email'
+            placeholder='name@example.com'
+            value={signupFormData.email}
+            onInputChange={(name, value) => signupChange(name, value)}
+          />
+          <div className='password-field'>
+            <Input
+              type={showPassword ? 'text' : 'password'}
+              label='Password'
+              error={formErrors['password']}
+              name='password'
+              placeholder='At least 6 characters'
+              value={signupFormData.password}
+              onInputChange={(name, value) => signupChange(name, value)}
+            />
+            <button
+              type='button'
+              className='password-field__toggle'
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={this.handleTogglePassword}
+            >
+              {showPassword ? <EyeOffLine size={18} /> : <EyeLine size={18} />}
+            </button>
+          </div>
 
-  <>
-      <div className='login-forms'>
-      {isLoading && <LoadingIndicator />}
-        <Row>
-          <Col
-            xs={{ size: 12, order: 2 }}
-            md={{ size: '6', order: 1 }}
-            className='p-0'
+          <button
+            type='submit'
+            className='btn btn--solid btn--block'
+            disabled={isSubmitting}
           >
-            <div id="slider">
-                  <figure>
-                    <div className="image"><img src="https://www.essence.com/wp-content/uploads/2020/12/Oliver-Kumbi-GQ.com-by-Daniel-Jackson.jpg" height="300px" alt="Slider 1" /></div>
-                    <div className="image"><img src="https://www.essence.com/wp-content/uploads/2020/12/Luka-Sabbat-SID-Pre-Fall-2015-Ph-Yu-Cong.jpg" height="300px"alt="Slider 2" /></div>
-                    <div className="image"><img src="https://www.essence.com/wp-content/uploads/2020/12/Oliver-Kumbi-GQ.com-by-Daniel-Jackson.jpg" height="300px" alt="Slider 3" /></div>
-                    <div className="image"><img src="https://www.essence.com/wp-content/uploads/2020/12/Luka-Sabbat-SID-Pre-Fall-2015-Ph-Yu-Cong.jpg" height="300px" alt="Slider 4" /></div>
-                  </figure>
-                </div>
-          </Col>
+            <span>{isSubmitting ? 'Creating account…' : 'Create account'}</span>
+          </button>
+        </form>
 
-          <Col
-            xs={{ size: 12, order: 1 }}
-            md={{ size: '6', order: 2 }}
-            className='login-right'
-          >
-            <form onSubmit={handleSubmit} noValidate>
-              <Row>
-                <Col
-                  xs={{ size: 12, order: 2 }}
-                  md={{ size: '12', order: 1 }}
-                  className='p-0'
-                  style={{margin: "auto"}}
-                >
-                  <Col xs='12' md='12'>
-                    <Input
-                      type={'text'}
-                      error={formErrors['firstName']}
-                      label={'First Name*'}
-                      name={'firstName'}
-                      placeholder={'John'}
-                      value={signupFormData.firstName}
-                      onInputChange={(name, value) => {
-                        signupChange(name, value);
-                      }}
-                    />
-                  </Col>
-                  <Col xs='12' md='12'>
-                    <Input
-                      type={'text'}
-                      error={formErrors['lastName']}
-                      label={'Last Name*'}
-                      name={'lastName'}
-                      placeholder={'Doe'}
-                      value={signupFormData.lastName}
-                      onInputChange={(name, value) => {
-                        signupChange(name, value);
-                      }}
-                    />
-                  </Col>
-                  <Col xs='12' md='12'>
-                    <Input
-                      type={'text'}
-                      error={formErrors['email']}
-                      label={'Email*'}
-                      name={'email'}
-                      placeholder={'name@example.com'}
-                      value={signupFormData.email}
-                      onInputChange={(name, value) => {
-                        signupChange(name, value);
-                      }}
-                    />
-                  </Col>
-                  <Col xs='12' md='12'>
-                    <Input
-                      type={showPassword ? 'text' : 'password'}
-                      label={'Password*'}
-                      error={formErrors['password']}
-                      name={'password'}
-                      placeholder={'Password'}
-                      value={signupFormData.password}
-                      onInputChange={(name, value) => {
-                        signupChange(name, value);
-                      }}
-                      style={{ paddingRight: '30px' }}
-                    />
-                    <img 
-                      onClick={this.handleTogglePassword}
-                      id="showText"
-                      src={
-                          showPassword ? 
-                          'https://img.icons8.com/material-rounded/24/hide.png' 
-                          : 
-                          'https://img.icons8.com/ios-glyphs/30/visible--v1.png'
-                      }
-                    />
-                    <Button
-                      type='submit'
-                      className="custom-btn-dark login-btn"
-                      text='Sign Up'
-                      style={{color: "#fff"}}
-                      disabled={isSubmitting}
-                    />
-                  </Col>
-                </Col>
-              </Row>
-                    
-              <Col
-                xs={{ size: 12, order: 1 }}
-                md={{ size: '12', order: 2 }}
-                className='mb-2 mb-md-0 signup-provider'
-              >
-                <SignupProvider />
-              </Col>
+        <div className='auth__divider'>
+          <span>or continue with</span>
+        </div>
+        <SignupProvider />
 
-              <div className="sign-up-button">
-                <p>Already have an account? <Link to={'/login'}><span>Login</span></Link></p>
-              </div>
-            </form>
-          </Col>
-        </Row>
-      </div>
-
-      </>
+        <p className='auth__switch'>
+          Already have an account?{' '}
+          <Link to='/login' className='underline-link'>
+            Sign in
+          </Link>
+        </p>
+      </AuthLayout>
     );
   }
 }

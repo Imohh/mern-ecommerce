@@ -1,0 +1,16 @@
+// Editorial design layer.
+// Loaded after the legacy styles in style.scss so it wins the cascade;
+// the legacy SCSS variables were also remapped to these tokens so
+// screens that aren't rebuilt still pick up the palette and type.
+
+@import 'tokens';
+@import 'base';
+@import 'motion';
+@import 'buttons-forms';
+@import 'header';
+@import 'bag';
+@import 'home';
+@import 'product';
+@import 'pages';
+@import 'info';
+@import 'dashboard';

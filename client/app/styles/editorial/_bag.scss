@@ -1,0 +1,248 @@
+// ─────────────────────────────────────────────────────────────
+// Bag drawer
+// ─────────────────────────────────────────────────────────────
+
+.bag {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 26px !important;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  &__count {
+    font-family: var(--font-sans);
+    font-size: 14px !important;
+    color: var(--muted);
+    vertical-align: middle;
+  }
+
+  &__shipping {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-2);
+
+    p {
+      margin: 0 0 10px;
+      font-size: 13px;
+    }
+
+    strong {
+      font-weight: 700;
+    }
+  }
+
+  &__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 24px;
+  }
+
+  &__footer {
+    padding: 20px 24px 24px;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  &__empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 40px 32px;
+    text-align: center;
+  }
+
+  &__empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: var(--paper-2);
+    color: var(--muted);
+  }
+
+  &__empty-title {
+    margin: 0;
+    font-size: 36px !important;
+  }
+
+  &__empty-copy {
+    margin: 0 0 12px;
+    color: var(--muted);
+  }
+}
+
+.progress {
+  height: 3px;
+  background: var(--paper-3);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--clay);
+    transform-origin: left;
+    transition: transform 0.9s var(--ease-out);
+  }
+}
+
+.bag-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bag-item {
+  display: grid;
+  grid-template-columns: 84px 1fr auto;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+
+  // staggered entrance each time the drawer opens (transition, not a
+  // keyframe animation, so re-renders never replay or freeze it)
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--dur-3) var(--ease-out),
+    transform var(--dur-3) var(--ease-out);
+
+  .drawer.is-open & {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(200ms + var(--i, 0) * 70ms);
+  }
+
+  &__media {
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: var(--paper-2);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--dur-4) var(--ease-out);
+    }
+
+    @include hover {
+      img {
+        transform: scale(1.06);
+      }
+    }
+  }
+
+  &__body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 15px !important;
+    font-weight: 500;
+    line-height: 1.35;
+    text-transform: capitalize;
+    color: var(--ink) !important;
+  }
+
+  &__meta {
+    display: flex;
+    gap: 16px;
+    margin: 6px 0 0;
+
+    div {
+      display: flex;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    dt {
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 600;
+    }
+  }
+
+  &__price {
+    margin: auto 0 0;
+    padding-top: 8px;
+    font-size: 15px !important;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__remove {
+    width: 36px;
+    height: 36px;
+    color: var(--muted) !important;
+
+    @include hover {
+      color: var(--danger) !important;
+      background: rgba(179, 38, 30, 0.08);
+    }
+  }
+}
+
+.bag-summary {
+  margin: 0 0 18px;
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 14px;
+
+    dt {
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &--total {
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 18px;
+
+      dt {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      dd {
+        font-weight: 700;
+      }
+    }
+  }
+}
+
+.bag-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

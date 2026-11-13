@@ -6,8 +6,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Container, Row, Col } from 'reactstrap';
 import { updateCartTotal, handlePayments } from '../../../containers/Cart/actions'
+
+const POUND = '£';
 
 const CartSummary = props => {
   const { cartTotal, cartItems } = props;
@@ -27,7 +28,6 @@ const CartSummary = props => {
       setShippingFee(0)
     } else if (country === 'nigeria' || country === 'united kingdom') {
       setShippingFee(0)
-      console.log('cartTotal greater than 120')
     } else {
       setShippingFee(5 * totalQuantity)
     }
@@ -50,24 +50,20 @@ const CartSummary = props => {
   localStorage.setItem('shippingTotal', JSON.stringify(newTotal));
 
   return (
-    <div className='cart-summary'>
-        <Row className='mb-2 summary-item'>
-          <Col xs='9'>
-            <p className='summary-label'>Shipping fee</p>
-          </Col>
-          <Col xs='3' className='text-right'>
-            <p className='summary-value'>£{shippingFee}</p>
-          </Col>
-        </Row>
-        <Row className='mb-2 summary-item'>
-          <Col xs='9'>
-            <p className='summary-label'>Total</p>
-          </Col>
-          <Col xs='3' className='text-right'>
-            <p className='summary-value'>£{newTotal}</p>
-          </Col>
-        </Row>
-    </div>
+    <dl className='bag-summary'>
+      <div className='bag-summary__row'>
+        <dt>Subtotal</dt>
+        <dd>{POUND}{cartTotal}</dd>
+      </div>
+      <div className='bag-summary__row'>
+        <dt>Shipping</dt>
+        <dd>{shippingFee === 0 ? 'Free' : `${POUND}${shippingFee}`}</dd>
+      </div>
+      <div className='bag-summary__row bag-summary__row--total'>
+        <dt>Total</dt>
+        <dd>{POUND}{newTotal}</dd>
+      </div>
+    </dl>
   );
 };
 

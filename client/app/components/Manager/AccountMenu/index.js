@@ -1,82 +1,52 @@
 /**
  *
  * AccountMenu
+ * Dashboard navigation: vertical list on desktop, swipeable tabs on mobile.
  *
  */
 
 import React from 'react';
 
 import { NavLink } from 'react-router-dom';
-import { Collapse, Navbar } from 'reactstrap';
-
-import Button from '../../Common/Button';
 
 const AccountMenu = props => {
-  const { user, isMenuOpen, links, toggleMenu } = props;
+  const { user, links } = props;
 
-  const getAllowedProvider = link => {
+  const isAllowed = link => {
     if (!link.provider) return true;
-
     const userProvider = user.provider ?? '';
     if (!userProvider) return true;
-
     return link.provider.includes(userProvider);
   };
 
+  const greeting = user.firstName ? `Hello, ${user.firstName}` : 'Your account';
+
   return (
-    <div className='panel-sidebar'>
-      <Button
-        text='Dashboard Menu'
-        className={`${isMenuOpen ? 'menu-panel' : 'menu-panel collapse'}`}
-        ariaExpanded={isMenuOpen ? 'true' : 'false'}
-        // ariaLabel={isMenuOpen ? 'dashboard menu expanded' : 'dashboard menu collapse'}
-        onClick={toggleMenu}
-      />
-      <h3 className='panel-title'>Account</h3>
-
-      {/*mobile view*/}
-      <ul className='panel-links mobile-account'>
-        {links.map((link, index) => {
-          const PREFIX = link.prefix ? link.prefix : '';
-          const isProviderAllowed = getAllowedProvider(link);
-          if (!isProviderAllowed) return;
-          return (
-            <li key={index}>
-              <NavLink
-                to={PREFIX + link.to}
-                activeClassName='active-link'
-                exact
-              >
-                {link.name}
-              </NavLink>
-            </li>
-          );
-        })}
-      </ul>
-
-      <Navbar color='light' light expand='md'>
-        <Collapse isOpen={isMenuOpen} navbar>
-          <ul className='panel-links'>
-            {links.map((link, index) => {
-              const PREFIX = link.prefix ? link.prefix : '';
-              const isProviderAllowed = getAllowedProvider(link);
-              if (!isProviderAllowed) return;
-              return (
-                <li key={index}>
-                  <NavLink
-                    to={PREFIX + link.to}
-                    activeClassName='active-link'
-                    exact
-                  >
-                    {link.name}
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
-        </Collapse>
-      </Navbar>
-    </div>
+    <aside className='dash-nav'>
+      <div className='dash-nav__head'>
+        <p className='eyebrow'>Dashboard</p>
+        <p className='dash-nav__greeting display'>{greeting}</p>
+      </div>
+      <nav aria-label='Dashboard'>
+        <ul className='dash-nav__list'>
+          {links.filter(isAllowed).map((link, index) => {
+            const PREFIX = link.prefix ? link.prefix : '';
+            return (
+              <li key={index} style={{ '--i': index }}>
+                <NavLink
+                  to={PREFIX + link.to}
+                  activeClassName='is-active'
+                  exact
+                  className='dash-nav__link'
+                >
+                  {link.name}
+                </NavLink>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </aside>
   );
 };
 

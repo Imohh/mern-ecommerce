@@ -1,0 +1,423 @@
+// ─────────────────────────────────────────────────────────────
+// Dashboard shell + legacy admin components re-skinned to the
+// editorial system (tables, cards, buttons, badges, sub-pages)
+// ─────────────────────────────────────────────────────────────
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: clamp(32px, 4vw, 64px);
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(32px, 4vw, 56px) var(--gutter) 96px;
+
+  @include below($bp-lg) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  &__content {
+    min-width: 0;
+    animation: fade-up 0.7s var(--ease-out) both;
+  }
+}
+
+.dash-nav {
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+  align-self: start;
+
+  @include below($bp-lg) {
+    position: static;
+  }
+
+  &__head {
+    margin-bottom: 24px;
+  }
+
+  &__greeting {
+    margin: 8px 0 0;
+    font-size: 40px;
+    line-height: 0.95;
+    word-break: break-word;
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+
+    li {
+      animation: fade-up 0.6s var(--ease-out) both;
+      animation-delay: calc(var(--i, 0) * 40ms);
+    }
+
+    @include below($bp-lg) {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-top: 0;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+  }
+
+  &__link {
+    position: relative;
+    display: block;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink) !important;
+    font-size: 14px !important;
+    font-weight: 500;
+    text-transform: capitalize;
+    transition: padding var(--dur-2) var(--ease-out), color var(--dur-1) ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: var(--clay);
+      transform: scale(0);
+      transition: transform var(--dur-2) var(--ease-spring);
+    }
+
+    @include hover {
+      padding-left: 8px;
+    }
+
+    &.is-active {
+      padding-left: 18px;
+      color: var(--clay) !important;
+
+      &::before {
+        transform: scale(1);
+      }
+    }
+
+    @include below($bp-lg) {
+      white-space: nowrap;
+      padding: 8px 14px !important;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+
+      &::before {
+        display: none;
+      }
+
+      &.is-active {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--paper) !important;
+      }
+    }
+  }
+}
+
+// ── sub-page frame used by every dashboard screen ──────────────
+.sub-page {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.subpage-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding: 0 0 18px !important;
+  border-bottom: 1px solid var(--ink) !important;
+  background: transparent !important;
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display) !important;
+    font-size: clamp(36px, 4vw, 56px) !important;
+    font-weight: 400 !important;
+    line-height: 0.95 !important;
+    text-transform: uppercase;
+    color: var(--ink) !important;
+  }
+
+  .action .input-btn {
+    height: 40px;
+    padding: 0 18px !important;
+    border: 1px solid var(--ink) !important;
+    border-radius: var(--radius);
+    background: transparent !important;
+    transition: background-color var(--dur-2) var(--ease-out);
+
+    .btn-text {
+      color: var(--ink) !important;
+      font-size: 11px !important;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    @include hover {
+      background: var(--ink) !important;
+
+      .btn-text {
+        color: var(--paper) !important;
+      }
+    }
+  }
+}
+
+.subpage-body {
+  padding: 0 !important;
+}
+
+// ── legacy Common/Button variants ─────────────────────────────
+.input-btn {
+  border-radius: var(--radius) !important;
+  transition: background-color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out), color var(--dur-2) ease;
+
+  &.text-only,
+  &.with-icon {
+    min-height: 44px;
+    padding: 0 20px !important;
+
+    .btn-text {
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+  }
+
+  &.custom-btn-primary,
+  &.custom-btn-dark {
+    background: var(--ink) !important;
+    border: 1px solid var(--ink) !important;
+
+    .btn-text,
+    svg {
+      color: var(--paper) !important;
+      fill: currentColor;
+    }
+
+    @include hover {
+      background: var(--clay) !important;
+      border-color: var(--clay) !important;
+    }
+  }
+
+  &.custom-btn-secondary {
+    background: transparent !important;
+    border: 1px solid var(--line-strong) !important;
+
+    .btn-text {
+      color: var(--ink) !important;
+    }
+
+    @include hover {
+      border-color: var(--ink) !important;
+      background: var(--paper-2) !important;
+    }
+  }
+
+  &.custom-btn-danger {
+    background: var(--danger) !important;
+    border: 1px solid var(--danger) !important;
+
+    .btn-text {
+      color: var(--white) !important;
+    }
+
+    @include hover {
+      background: #8c1d17 !important;
+    }
+  }
+
+  &.custom-btn-link {
+    .btn-text {
+      color: var(--clay) !important;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+// ── tables (react-bootstrap-table2) ───────────────────────────
+.react-bootstrap-table,
+.table-section {
+  .table {
+    margin: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  th {
+    padding: 12px 14px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ink) !important;
+    background: transparent !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted) !important;
+  }
+
+  td {
+    padding: 14px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--line) !important;
+    font-size: 14px;
+    vertical-align: middle !important;
+  }
+
+  tbody tr {
+    transition: background-color var(--dur-1) ease;
+
+    @include hover {
+      background: var(--paper-2);
+    }
+  }
+}
+
+// ── cards / list items in the dashboard ───────────────────────
+.dashboard {
+  .card {
+    border: 1px solid var(--line) !important;
+    border-radius: var(--radius) !important;
+    background: var(--white) !important;
+    box-shadow: none !important;
+  }
+
+  .card-header {
+    background: transparent !important;
+    border-bottom: 1px solid var(--line) !important;
+    font-size: 12px !important;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .order-label {
+    font-size: 11px !important;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted) !important;
+  }
+
+  .text-primary {
+    color: var(--clay) !important;
+  }
+
+  .default-link {
+    color: var(--ink) !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    @include hover {
+      color: var(--clay) !important;
+    }
+  }
+
+  .item-image {
+    object-fit: cover;
+    background: var(--paper-2);
+  }
+
+  // list rows (orders, products, brands, addresses…)
+  .order-box,
+  .p-list,
+  .b-list,
+  .c-list,
+  .m-list,
+  .u-list,
+  .r-list,
+  .w-list,
+  .a-list,
+  .address-box {
+    border: 1px solid var(--line) !important;
+    border-radius: var(--radius) !important;
+    background: var(--white) !important;
+    box-shadow: none !important;
+    transition: border-color var(--dur-1) ease, transform var(--dur-2) var(--ease-out);
+
+    @include hover {
+      border-color: var(--line-strong) !important;
+    }
+  }
+}
+
+// badges (Common/Badge)
+.badge,
+.custom-badge {
+  padding: 5px 10px !important;
+  border-radius: 999px !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.badge-primary,
+.custom-badge-primary {
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+}
+
+.badge-secondary,
+.custom-badge-secondary {
+  background: var(--paper-2) !important;
+  color: var(--ink) !important;
+}
+
+.badge-danger,
+.custom-badge-danger {
+  background: rgba(179, 38, 30, 0.1) !important;
+  color: var(--danger) !important;
+}
+
+// react-select (SelectOption)
+.select-container,
+.select-box {
+  .react-select__control {
+    min-height: 50px;
+    border: 1px solid var(--line-strong) !important;
+    border-radius: var(--radius) !important;
+    background: var(--white) !important;
+    box-shadow: none !important;
+
+    &:hover,
+    &--is-focused {
+      border-color: var(--ink) !important;
+    }
+  }
+
+  .react-select__option--is-focused {
+    background: var(--paper-2) !important;
+  }
+
+  .react-select__option--is-selected {
+    background: var(--ink) !important;
+    color: var(--paper) !important;
+  }
+}
+
+// static content pages (about, faq, legal, shipping…) inherit the type scale
+.wrapper {
+  > .container,
+  > div > .container {
+    max-width: 1100px;
+  }
+}

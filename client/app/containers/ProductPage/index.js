@@ -5,26 +5,33 @@
  */
 
 import React from 'react';
+
 import { connect } from 'react-redux';
-import { Row, Col } from 'reactstrap';
 import { Link } from 'react-router-dom';
-import ImageGallery from "react-image-gallery";
-import "react-image-gallery/styles/css/image-gallery.css";
 
 import actions from '../../actions';
 
-import Input from '../../components/Common/Input';
-import Button from '../../components/Common/Button';
 import LoadingIndicator from '../../components/Common/LoadingIndicator';
 import NotFound from '../../components/Common/NotFound';
-import { BagIcon } from '../../components/Common/Icon';
 import ProductReviews from '../../components/Store/ProductReviews';
 import SocialShare from '../../components/Store/SocialShare';
+import {
+  PlusLine,
+  MinusLine,
+  BagLine,
+  ArrowLine
+} from '../../components/Common/Icon/Line';
 
-
-import Lightbox from 'react-image-lightbox'
+const POUND = '£';
+const SIZES = ['S', 'M', 'L', 'XL'];
 
 class ProductPage extends React.PureComponent {
+  constructor(props) {
+    super(props);
+    this.state = { sizeError: false, activeImage: 0 };
+    this.galleryRef = React.createRef();
+  }
+
   componentDidMount() {
     const slug = this.props.match.params.slug;
     this.props.fetchStoreProduct(slug);
@@ -36,6 +43,8 @@ class ProductPage extends React.PureComponent {
     if (this.props.match.params.slug !== prevProps.match.params.slug) {
       const slug = this.props.match.params.slug;
       this.props.fetchStoreProduct(slug);
+      this.props.fetchProductReviews(slug);
+      this.setState({ sizeError: false, activeImage: 0 });
     }
   }
 
@@ -43,6 +52,27 @@ class ProductPage extends React.PureComponent {
     document.body.classList.remove('product-page');
   }
 
+  // mobile gallery: track which slide is in view for the progress dots
+  onGalleryScroll = () => {
+    const el = this.galleryRef.current;
+    if (!el) return;
+    const index = Math.round(el.scrollLeft / el.clientWidth);
+    if (index !== this.state.activeImage) this.setState({ activeImage: index });
+  };
+
+  selectSize = size => {
+    this.props.productShopChange('size', size);
+    this.setState({ sizeError: false });
+  };
+
+  addToBag = () => {
+    const { productShopData, handleAddToCart, product } = this.props;
+    if (!productShopData.size) {
+      this.setState({ sizeError: true });
+      return;
+    }
+    handleAddToCart(product);
+  };
 
   render() {
     const {
@@ -52,7 +82,6 @@ class ProductPage extends React.PureComponent {
       shopFormErrors,
       itemInCart,
       productShopChange,
-      handleAddToCart,
       handleRemoveFromCart,
       addProductReview,
       reviewsSummary,
@@ -61,222 +90,229 @@ class ProductPage extends React.PureComponent {
       reviewChange,
       reviewFormErrors
     } = this.props;
+    const { sizeError, activeImage } = this.state;
 
-    const images = [
-      {
-        original: `${product.img || '/images/placeholder-image.png'}`,
-        thumbnail: `${product.img || '/images/placeholder-image.png'}`
-      },
-      {
-        original: `${product.imgs || ''}`,
-        thumbnail: `${product.imgs || ''}`
-      },
-      {
-        original: `${product.imgss || ''}`,
-        thumbnail: `${product.imgss || ''}`
-      }
-    ];
+    if (isLoading) return <LoadingIndicator />;
+    if (Object.keys(product).length === 0) {
+      return <NotFound message='No product found.' />;
+    }
 
-    const pound = '\u00A3'
+    const images = [product.img, product.imgs, product.imgss].filter(Boolean);
+    if (images.length === 0) images.push('/images/placeholder-image.png');
 
+    const outOfStock = product.inventory <= 0 && !shopFormErrors['quantity'];
 
     return (
-      <div className='product-shop' style={{margin: "0 auto"}}>
-        {isLoading ? (
-          <LoadingIndicator />
-        ) : Object.keys(product).length > 0 ? (
-          <>
-            <Row className='flex-row'>
-              <Col xs='12' md='5' lg='8' className='mb-3 px-md-2 px-0'>
-                <div className='position-relative product-image-left'>
+      <div className='pdp'>
+        <nav className='breadcrumb' aria-label='Breadcrumb'>
+          <Link to='/'>Home</Link>
+          <span aria-hidden='true'>/</span>
+          <Link to='/shop'>Shop</Link>
+          {product.brand && (
+            <>
+              <span aria-hidden='true'>/</span>
+              <Link to={`/shop/brand/${product.brand.slug}`}>
+                {product.brand.name}
+              </Link>
+            </>
+          )}
+        </nav>
 
-
-                  
-                  <ImageGallery
-                    items={images}
-                    showBullets={false}
-                    showIndex={false}
-                    showThumbnails={true}
-                    lazyLoad={false}
-                    showPlayButton={false}
-                    showNav={false}
-                    showFullscreenButton={false}
-                    thumbnailPosition={"left"}
+        <div className='pdp__layout'>
+          <div className='pdp__gallery'>
+            <div
+              className='pdp__images'
+              ref={this.galleryRef}
+              onScroll={this.onGalleryScroll}
+            >
+              {images.map((src, i) => (
+                <figure
+                  className='pdp__image'
+                  key={src + i}
+                  style={{ '--i': i }}
+                >
+                  <img
+                    src={src}
+                    alt={i === 0 ? product.name : `${product.name}, view ${i + 1}`}
                   />
+                </figure>
+              ))}
+            </div>
+            {images.length > 1 && (
+              <div className='pdp__dots' aria-hidden='true'>
+                {images.map((_, i) => (
+                  <span
+                    key={i}
+                    className={i === activeImage ? 'is-active' : undefined}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
 
-                  {product.inventory <= 0 && !shopFormErrors['quantity'] ? (
-                    <p className='stock out-of-stock'>Out of stock</p>
-                  ) : (
-                    <p className='stock in-stock'>In stock</p>
-                  )}
+          <aside className='pdp__panel'>
+            <div className='pdp__sticky'>
+              {product.brand && (
+                <Link
+                  to={`/shop/brand/${product.brand.slug}`}
+                  className='eyebrow pdp__brand'
+                >
+                  {product.brand.name}
+                </Link>
+              )}
+              <h1 className='pdp__name display'>{product.name}</h1>
+
+              <div className='pdp__price-row'>
+                <p className='pdp__price'>
+                  {POUND}
+                  {product.price}
+                </p>
+                <span
+                  className={`stock-pill${outOfStock ? ' is-out' : ' is-in'}`}
+                >
+                  {outOfStock ? 'Out of stock' : 'In stock'}
+                </span>
+              </div>
+
+              <div className='pdp__option'>
+                <div className='pdp__option-head'>
+                  <span className='pdp__label'>Size</span>
+                  <a href='#size-fit' className='pdp__guide'>
+                    Size guide
+                  </a>
                 </div>
-              </Col>
-              <Col xs='12' md='7' lg='4' className='mb-3 px-md-2 px-0'>
-                <div className='product-container'>
-                  <div className='item-box'>
-                    <div className='item-details'>
-                      <h1 className='item-name one-line-ellipsis'>
-                        {product.name}
-                      </h1>
-                      {/* <p className='sku'>{product.sku}</p>
-                       <hr />*/}
-                      {product.brand && (
-                        <p className='by'>
-                          see more from{' '}
-                          <Link
-                            to={`/shop/brand/${product.brand.slug}`}
-                            className='default-link'
-                          >
-                            {product.brand.name}
-                          </Link>
-                        </p>
-                      )}
-                      <p className='price'>{pound}{product.price}</p>
-                      <div className='item-customize product-select-section'>
-                        <button
-                          className={`size-option ${productShopData.size === "S" ? "active-select" : "size-select"}`}
-                          onClick={() => productShopChange("size", "S")}
-                        >
-                          S
-                        </button>
-                        <button
-                          className={`size-option ${productShopData.size === "M" ? "active-select" : "size-select"}`}
-                          onClick={() => productShopChange("size", "M")}
-                        >
-                          M
-                        </button>
-                        <button
-                          className={`size-option ${productShopData.size === "L" ? "active-select" : "size-select"}`}
-                          onClick={() => productShopChange("size", "L")}
-                        >
-                          L
-                        </button>
-                        <button
-                          className={`size-option ${productShopData.size === "XL" ? "active-select" : "size-select"}`}
-                          onClick={() => productShopChange("size", "XL")}
-                        >
-                          XL
-                        </button>
-                      </div>
-                      <div className='item-customize'>
-                        <button
-                          className="quantity-btn"
-                          disabled={productShopData.quantity <= 1}
-                          onClick={() => {
-                            productShopChange('quantity', productShopData.quantity - 1);
-                          }}
-                        >
-                          -
-                        </button>
-                        
-                        <span className="quantity-value">{productShopData.quantity}</span>
-                        
+                <div
+                  className={`size-picker${sizeError ? ' has-error' : ''}`}
+                  role='radiogroup'
+                  aria-label='Select a size'
+                >
+                  {SIZES.map(size => (
+                    <button
+                      key={size}
+                      type='button'
+                      role='radio'
+                      aria-checked={productShopData.size === size}
+                      className={`size-picker__option${
+                        productShopData.size === size ? ' is-selected' : ''
+                      }`}
+                      onClick={() => this.selectSize(size)}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+                <p className='field-error' aria-live='polite'>
+                  {sizeError ? 'Please choose a size to continue.' : ''}
+                </p>
+              </div>
 
-                        <button
-                          className="quantity-btn"
-                          disabled={product.inventory <= 0}
-                          onClick={() => {
-                            if (productShopData.quantity < product.inventory) {
-                              productShopChange('quantity', productShopData.quantity + 1);
-                            }
-                          }}
-                        >
-                          +
-                        </button>
+              <div className='pdp__option'>
+                <span className='pdp__label'>Quantity</span>
+                <div className='stepper'>
+                  <button
+                    type='button'
+                    aria-label='Decrease quantity'
+                    disabled={productShopData.quantity <= 1}
+                    onClick={() =>
+                      productShopChange('quantity', productShopData.quantity - 1)
+                    }
+                  >
+                    <MinusLine size={16} />
+                  </button>
+                  <span className='stepper__value' aria-live='polite'>
+                    {productShopData.quantity}
+                  </span>
+                  <button
+                    type='button'
+                    aria-label='Increase quantity'
+                    disabled={product.inventory <= 0}
+                    onClick={() => {
+                      if (productShopData.quantity < product.inventory) {
+                        productShopChange(
+                          'quantity',
+                          productShopData.quantity + 1
+                        );
+                      }
+                    }}
+                  >
+                    <PlusLine size={16} />
+                  </button>
+                </div>
+              </div>
 
+              {itemInCart ? (
+                <button
+                  type='button'
+                  className='btn btn--ghost btn--block'
+                  disabled={outOfStock}
+                  onClick={() => handleRemoveFromCart(product)}
+                >
+                  <span>Remove from bag</span>
+                </button>
+              ) : (
+                <button
+                  type='button'
+                  className='btn btn--solid btn--block btn--add'
+                  disabled={
+                    product.quantity <= 0 && !shopFormErrors['quantity']
+                  }
+                  onClick={this.addToBag}
+                >
+                  <BagLine size={18} />
+                  <span>Add to bag</span>
+                </button>
+              )}
 
+              <p className='pdp__assurance'>
+                Free UK shipping over {POUND}120 · Made to measure on request
+              </p>
 
-
-                      </div>
-                      <div className='item-actions' style={{marginBottom: "5%"}}>
-                        {itemInCart ? (
-                          <Button
-                            disabled={
-                              product.inventory <= 0 &&
-                              !shopFormErrors['quantity']
-                            }
-                            text='Remove From Bag'
-                            className='product-detail-btn'
-                            style={{color: "#fff !important"}}
-                            icon={<BagIcon />}
-                            onClick={() => handleRemoveFromCart(product)}
-                          />
-                        ) : (
-                          <Button
-                            disabled={
-                              product.quantity <= 0 && !shopFormErrors['quantity']
-                            }
-                            text='Add To Bag'
-                            className='product-detail-btn'
-                            // icon={<BagIcon />}
-                            onClick={() => {
-                              if (!productShopData.size) {
-                                alert("Please select a size."); // Display an error message
-                                return; // Exit the function
-                              }
-                             handleAddToCart(product)
-                           }}
-                          />
-                        )}
-                        
-                      </div>
-
-                      {/*accordion section*/}
-
-
-
-
-                          <div className="tabs" style={{ maxHeight: '250px', overflow: 'auto' }}>
-                            <div className="tab">
-                              <input type="checkbox" id="chck1" className="inputstyle"/>
-                              <label className="tab-label" for="chck1">Details</label>
-                              <div className="tab-content">
-                                {product.description}
-                              </div>
-                            </div>
-                            <div className="tab">
-                              <input type="checkbox" id="chck2" className="inputstyle"/>
-                              <label className="tab-label" for="chck2">Size & Fit</label>
-                              <div className="tab-content">
-                                <img src='/images/cloth.webp'/>
-                              </div>
-                            </div>
-                            <div className="tab">
-                              <input type="checkbox" id="chck3" className="inputstyle"/>
-                              <label className="tab-label" for="chck3">Shipping & Returns</label>
-                              <div className="tab-content">
-                                Lorem ipsum dolor sit amet consectetur adipisicing elit. A, in!
-                              </div>
-                            </div>
-                          </div>
-
-
-
-
-                      
-                    </div>
-                    
-                    
-                    <div className='my-4 item-share'>
-                      <SocialShare product={product} />
-                    </div>
-                    
+              <div className='details-list'>
+                <details open>
+                  <summary>Details</summary>
+                  <div className='details-list__body'>
+                    <p>{product.description}</p>
                   </div>
-                </div>
-              </Col>
-            </Row>
-            <ProductReviews
-              reviewFormData={reviewFormData}
-              reviewFormErrors={reviewFormErrors}
-              reviews={reviews}
-              reviewsSummary={reviewsSummary}
-              reviewChange={reviewChange}
-              addReview={addProductReview}
-            />
-          </>
-        ) : (
-          <NotFound message='No product found.' />
-        )}
+                </details>
+                <details id='size-fit'>
+                  <summary>Size &amp; fit</summary>
+                  <div className='details-list__body'>
+                    <img src='/images/cloth.webp' alt='Size chart' />
+                  </div>
+                </details>
+                <details>
+                  <summary>Shipping &amp; returns</summary>
+                  <div className='details-list__body'>
+                    <p>
+                      Free UK shipping on orders over {POUND}120. See our{' '}
+                      <Link to='/shipping'>shipping</Link> and{' '}
+                      <Link to='/return'>returns</Link> policies for details.
+                    </p>
+                  </div>
+                </details>
+              </div>
+
+              <div className='pdp__share'>
+                <SocialShare product={product} />
+              </div>
+
+              <Link to='/contact' className='link-arrow pdp__custom'>
+                Want it customised? Talk to our tailors <ArrowLine size={16} />
+              </Link>
+            </div>
+          </aside>
+        </div>
+
+        <section className='pdp__reviews'>
+          <ProductReviews
+            reviewFormData={reviewFormData}
+            reviewFormErrors={reviewFormErrors}
+            reviews={reviews}
+            reviewsSummary={reviewsSummary}
+            reviewChange={reviewChange}
+            addReview={addProductReview}
+          />
+        </section>
       </div>
     );
   }

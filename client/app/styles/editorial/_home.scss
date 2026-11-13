@@ -1,0 +1,400 @@
+// ─────────────────────────────────────────────────────────────
+// Homepage
+// Photography carries the page; type stays small and plain.
+// Motion is limited to a slow settle on the hero images, fades on
+// scroll and a gentle zoom on hover.
+// ─────────────────────────────────────────────────────────────
+
+@keyframes hero-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.home {
+  overflow-x: clip;
+}
+
+// shared bits
+.home-heading {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.home-link {
+  display: inline-block;
+  padding-bottom: 3px;
+  border-bottom: 1px solid currentColor;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink) !important;
+  transition: opacity var(--dur-2) ease;
+
+  @include hover {
+    opacity: 0.6;
+  }
+
+  &--light {
+    color: var(--white) !important;
+  }
+}
+
+.home-section {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(56px, 7vw, 104px) var(--gutter) 0;
+
+  > .home-heading {
+    margin-bottom: 28px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+}
+
+// ── hero ──────────────────────────────────────────────────────
+.home-hero {
+  position: relative;
+  height: calc(100vh - var(--header-h) - var(--announce-h));
+  min-height: 520px;
+  max-height: 920px;
+  overflow: hidden;
+  background: var(--ink);
+
+  &__images {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100%;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: hero-settle 1.8s var(--ease-out) both;
+    }
+
+    @include below($bp-md) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__second {
+    animation-delay: 0.15s !important;
+
+    @include below($bp-md) {
+      display: none;
+    }
+  }
+
+  // legibility wash under the text only
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.55) 0%,
+      rgba(0, 0, 0, 0) 45%
+    );
+    pointer-events: none;
+  }
+
+  &__text {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: clamp(28px, 5vw, 56px);
+    z-index: 1;
+    max-width: 640px;
+    color: var(--white);
+    animation: fade-up 1s var(--ease-out) 0.5s both;
+  }
+
+  &__kicker {
+    margin: 0 0 12px;
+    font-size: 13px !important;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: rgba(255, 253, 249, 0.85) !important;
+  }
+
+  &__title {
+    margin: 0 0 22px;
+    font-family: var(--font-sans);
+    font-size: clamp(28px, 3.4vw, 44px) !important;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.1 !important;
+    color: var(--white) !important;
+  }
+}
+
+// ── bestsellers ───────────────────────────────────────────────
+.home-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  @include below($bp-sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.home-tile {
+  &__link {
+    display: block;
+    color: var(--ink) !important;
+  }
+
+  &__image {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--paper-2);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      // these photos carry a white Instagram frame; crop it away
+      transform: scale(1.2);
+      transition: transform 1.4s var(--ease-out);
+    }
+  }
+
+  &__link:hover &__image img {
+    transform: scale(1.25);
+  }
+
+  &__label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: 14px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  &__cta {
+    font-size: 14px;
+    color: var(--muted);
+    transition: color var(--dur-1) ease;
+  }
+
+  &__link:hover &__cta {
+    color: var(--ink);
+  }
+}
+
+// ── aso-oke feature ───────────────────────────────────────────
+.home-feature {
+  position: relative;
+  margin-top: clamp(56px, 7vw, 104px);
+  height: min(90vh, 900px);
+  min-height: 480px;
+  overflow: hidden;
+  background: var(--ink);
+
+  &__image {
+    position: absolute;
+    inset: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0) 50%);
+    pointer-events: none;
+  }
+
+  &__text {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: clamp(28px, 5vw, 56px);
+    z-index: 1;
+    max-width: 480px;
+    color: var(--white);
+
+    p {
+      margin: 0 0 20px;
+      font-size: 16px !important;
+      line-height: 1.55;
+      color: rgba(255, 253, 249, 0.88) !important;
+    }
+  }
+
+  &__title {
+    margin: 0 0 10px;
+    font-family: var(--font-sans);
+    font-size: clamp(28px, 3.4vw, 44px) !important;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.1 !important;
+    color: var(--white) !important;
+  }
+}
+
+// ── newsletter popup ──────────────────────────────────────────
+.popup {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s var(--dur-3);
+
+  &.is-open {
+    visibility: visible;
+    pointer-events: auto;
+    transition: visibility 0s;
+  }
+
+  &__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 16, 13, 0.5);
+    opacity: 0;
+    transition: opacity var(--dur-3) var(--ease-out);
+  }
+
+  &.is-open &__backdrop {
+    opacity: 1;
+  }
+
+  &__card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    width: min(820px, 100%);
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    background: var(--paper);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity var(--dur-3) var(--ease-out),
+      transform var(--dur-3) var(--ease-out);
+
+    @include below($bp-md) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &.is-open &__card {
+    opacity: 1;
+    transform: none;
+  }
+
+  &__close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+  }
+
+  &__media {
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @include below($bp-md) {
+      display: none;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: clamp(28px, 4vw, 48px);
+  }
+
+  &__brand {
+    margin: 0;
+    font-size: 13px !important;
+    font-weight: 600;
+    color: var(--muted) !important;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(26px, 3vw, 34px) !important;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15 !important;
+  }
+
+  &__copy {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  &__fine {
+    margin: 0;
+    font-size: 12px !important;
+    color: var(--muted) !important;
+  }
+}
+
+// ── 404 ───────────────────────────────────────────────────────
+.page-404 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60vh;
+  padding: 64px var(--gutter);
+  text-align: center;
+
+  &__code {
+    margin: 0;
+    font-size: 14px !important;
+    font-weight: 600;
+    color: var(--muted) !important;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: clamp(26px, 3vw, 36px) !important;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  &__copy {
+    margin: 0 0 12px;
+    color: var(--muted);
+  }
+}

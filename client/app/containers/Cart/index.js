@@ -1,31 +1,34 @@
 /*
  *
  * Cart
+ * Bag drawer content.
  *
  */
 
 import React from 'react';
+
 import { connect } from 'react-redux';
+import { Link } from 'react-router-dom';
 
 import actions from '../../actions';
 
 import CartList from '../../components/Store/CartList';
 import CartSummary from '../../components/Store/CartSummary';
 import Checkout from '../../components/Store/Checkout';
-import { BagIcon, CloseIcon } from '../../components/Common/Icon';
-import Button from '../../components/Common/Button';
+import { BagLine, CloseLine } from '../../components/Common/Icon/Line';
 
-import { fetchAddress, fetchAddresses } from '../Address/actions';
+const POUND = '£';
+const FREE_SHIPPING_THRESHOLD = 120;
 
 class Cart extends React.PureComponent {
   componentDidMount() {
-    if(this.props.authenticated) {
-      this.props.fetchAddresses()
+    if (this.props.authenticated) {
+      this.props.fetchAddresses();
     }
   }
+
   render() {
     const {
-      isCartOpen,
       cartItems,
       cartTotal,
       toggleCart,
@@ -41,51 +44,88 @@ class Cart extends React.PureComponent {
       user
     } = this.props;
 
+    const count = cartItems.reduce((n, item) => n + (item.quantity || 1), 0);
+    const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - cartTotal);
+    const progress = Math.min(100, (cartTotal / FREE_SHIPPING_THRESHOLD) * 100);
+
     return (
-      <div className='cart'>
-        <div className='cart-header'>
-          {isCartOpen && (
-            <button
-              onClick={toggleCart}
-            >
-              <img width="20" height="20" src="https://img.icons8.com/ios/20/delete-sign--v1.png" alt="delete-sign--v1"/>
-            </button>
-          )}
+      <div className='bag'>
+        <div className='drawer__header'>
+          <p className='bag__title'>
+            Your bag <span className='bag__count'>({count})</span>
+          </p>
+          <button
+            type='button'
+            className='icon-btn'
+            aria-label='Close bag'
+            onClick={toggleCart}
+          >
+            <CloseLine />
+          </button>
         </div>
+
         {cartItems.length > 0 ? (
-          <div className='cart-body'>
-            <CartList
-              toggleCart={toggleCart}
-              cartItems={cartItems}
-              handleRemoveFromCart={handleRemoveFromCart}
-            />
-          </div>
+          <>
+            <div className='bag__shipping'>
+              <p>
+                {remaining > 0 ? (
+                  <>
+                    You're{' '}
+                    <strong>
+                      {POUND}
+                      {remaining.toFixed(2)}
+                    </strong>{' '}
+                    away from free UK shipping
+                  </>
+                ) : (
+                  <>You've unlocked free UK shipping</>
+                )}
+              </p>
+              <div className='progress' aria-hidden='true'>
+                <span style={{ transform: `scaleX(${progress / 100})` }} />
+              </div>
+            </div>
+
+            <div className='bag__body'>
+              <CartList
+                toggleCart={toggleCart}
+                cartItems={cartItems}
+                handleRemoveFromCart={handleRemoveFromCart}
+              />
+            </div>
+
+            <div className='bag__footer'>
+              <CartSummary
+                addresses={addresses}
+                cartTotal={cartTotal}
+                cartItems={cartItems}
+                order={order}
+              />
+              <Checkout
+                handleShopping={handleShopping}
+                handleCheckout={handleCheckout}
+                placeOrder={placeOrder}
+                authenticated={authenticated}
+                cartTotal={cartTotal}
+                cartItems={cartItems}
+                handlePayment={handlePayment}
+                handlePayments={handlePayments}
+                user={user}
+              />
+            </div>
+          </>
         ) : (
-          <div className='empty-cart'>
-            <BagIcon />
-            <p>Your shopping cart is empty</p>
-          </div>
-        )}
-        {cartItems.length > 0 && (
-          <div className='cart-checkout'>
-            <CartSummary 
-              addresses={addresses}
-              cartTotal={cartTotal} 
-              cartItems={cartItems}
-              order={order}
-            />
-            <Checkout
-              handleShopping={handleShopping}
-              handleCheckout={handleCheckout}
-              placeOrder={placeOrder}
-              authenticated={authenticated}
-              cartTotal={cartTotal}
-              // total={total}
-              cartItems={cartItems}
-              handlePayment={handlePayment}
-              handlePayments={handlePayments}
-              user={user}
-            />
+          <div className='bag__empty'>
+            <span className='bag__empty-icon'>
+              <BagLine size={40} />
+            </span>
+            <p className='bag__empty-title display'>Your bag is empty</p>
+            <p className='bag__empty-copy'>
+              Pieces you add will wait for you here.
+            </p>
+            <Link to='/shop' className='btn btn--solid' onClick={toggleCart}>
+              <span>Start shopping</span>
+            </Link>
           </div>
         )}
       </div>
@@ -99,7 +139,7 @@ const mapStateToProps = state => {
     cartItems: state.cart.cartItems,
     cartTotal: state.cart.cartTotal,
     authenticated: state.authentication.authenticated,
-    user: state.account.user,
+    user: state.account.user
   };
 };
 

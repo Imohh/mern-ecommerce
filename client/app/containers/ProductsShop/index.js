@@ -11,6 +11,7 @@ import { connect } from 'react-redux';
 import actions from '../../actions';
 
 import ProductList from '../../components/Store/ProductList';
+import ShopToolbar from '../../components/Store/ShopToolbar';
 import NotFound from '../../components/Common/NotFound';
 import LoadingIndicator from '../../components/Common/LoadingIndicator';
 import Pagination from '../../components/Common/Pagination';
@@ -22,34 +23,44 @@ class ProductsShop extends React.PureComponent {
   }
 
   render() {
-    const { products, isLoading, authenticated, updateWishlist, advancedFilters, filterProducts } = this.props;
+    const {
+      products,
+      isLoading,
+      authenticated,
+      updateWishlist,
+      advancedFilters,
+      filterProducts
+    } = this.props;
     const { totalPages } = advancedFilters;
-    const displayPagination = totalPages > 1;
-    
-    const displayProducts = products && products.length > 0;
+    const hasProducts = products && products.length > 0;
 
     return (
-      <div className="" style={{height: "93%"}}>
+      <>
+        <header className='page-hero'>
+          <h1 className='page-hero__title display'>Shop</h1>
+        </header>
+
+        <ShopToolbar
+          advancedFilters={advancedFilters}
+          productCount={hasProducts ? products.length : 0}
+          filterProducts={filterProducts}
+        />
+
         {isLoading && <LoadingIndicator />}
-        {displayProducts && (
+        {hasProducts && (
           <ProductList
             products={products}
             authenticated={authenticated}
             updateWishlist={updateWishlist}
           />
         )}
-        {displayPagination && (
-          <div className='d-flex justify-content-center text-center'>
-            <Pagination
-              totalPages={totalPages}
-              onPagination={filterProducts}
-            />
+        {totalPages > 1 && (
+          <div className='shop__pagination'>
+            <Pagination totalPages={totalPages} onPagination={filterProducts} />
           </div>
         )}
-        {!isLoading && !displayProducts && (
-          <NotFound message='No products found.' />
-        )}
-      </div>
+        {!isLoading && !hasProducts && <NotFound message='No products found.' />}
+      </>
     );
   }
 }

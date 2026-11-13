@@ -7,83 +7,68 @@
 import React from 'react';
 
 import { Link } from 'react-router-dom';
-import { Container, Row, Col } from 'reactstrap';
 
-import Button from '../../Common/Button';
+import { TrashLine } from '../../Common/Icon/Line';
+
+const POUND = '£';
 
 const CartList = props => {
-  const { cartItems, handleRemoveFromCart } = props;
-
-  const handleProductClick = () => {
-    props.toggleCart();
-  };
+  const { cartItems, handleRemoveFromCart, toggleCart } = props;
 
   return (
-    <div className='cart-list'>
+    <ul className='bag-list'>
       {cartItems.map((item, index) => (
-        <div key={index} className='item-box'>
-          <div className='item-details'>
-              <Row className='mb-2 align-items-center'>
-                <Col xs='10' className='pr-0'>
-                  <div className='d-flex align-items-center'>
-                    <img
-                      className='item-image mr-2'
-                      src={`${
-                        item.img
-                          ? item.img
-                          : '/images/placeholder-image.png'
-                      }`}
-                    />
+        <li key={item._id || index} className='bag-item' style={{ '--i': index }}>
+          <Link
+            to={`/product/${item.slug}`}
+            className='bag-item__media'
+            onClick={toggleCart}
+            tabIndex={-1}
+            aria-hidden='true'
+          >
+            <img
+              src={item.img ? item.img : '/images/placeholder-image.png'}
+              alt=''
+            />
+          </Link>
 
-                    <Link
-                      to={`/product/${item.slug}`}
-                      className='item-link one-line-ellipsis'
-                      onClick={handleProductClick}
-                    >
-                      <h2 className='item-name one-line-ellipsis'>
-                        {item.name}
-                      </h2>
-                    </Link>
-                  </div>
-                </Col>
-                <Col xs='2' className='text-right'>
-                  <Button
-                    borderless
-                    variant='empty'
-                    ariaLabel={`remove ${item.name} from cart`}
-                    icon={<i className='icon-trash' aria-hidden='true' />}
-                    onClick={() => handleRemoveFromCart(item)}
-                  />
-                </Col>
-              </Row>
-              <Row className='mb-2 align-items-center'>
-                <Col xs='9'>
-                  <p className='item-label'>price</p>
-                </Col>
-                <Col xs='3' className='text-right'>
-                  <p className='value price'>{` £${item?.totalPrice}`}</p>
-                </Col>
-              </Row>
-              <Row className='mb-2 align-items-center'>
-                <Col xs='9'>
-                  <p className='item-label'>quantity</p>
-                </Col>
-                <Col xs='3' className='text-right'>
-                  <p className='value quantity'>{` ${item.quantity}`}</p>
-                </Col>
-              </Row>
-              <Row className='mb-2 align-items-center'>
-                <Col xs='9'>
-                  <p className='item-label'>size</p>
-                </Col>
-                <Col xs='3' className='text-right'>
-                  <p className='value size'>{` ${item.size}`}</p>
-                </Col>
-              </Row>
+          <div className='bag-item__body'>
+            <Link
+              to={`/product/${item.slug}`}
+              className='bag-item__name'
+              onClick={toggleCart}
+            >
+              {item.name}
+            </Link>
+            <dl className='bag-item__meta'>
+              {item.size && (
+                <div>
+                  <dt>Size</dt>
+                  <dd>{item.size}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Qty</dt>
+                <dd>{item.quantity}</dd>
+              </div>
+            </dl>
+            <p className='bag-item__price'>
+              {POUND}
+              {item?.totalPrice}
+            </p>
           </div>
-        </div>
+
+          <button
+            type='button'
+            className='icon-btn bag-item__remove'
+            aria-label={`Remove ${item.name} from bag`}
+            onClick={() => handleRemoveFromCart(item)}
+          >
+            <TrashLine size={18} />
+          </button>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 };
 

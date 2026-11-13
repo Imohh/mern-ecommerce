@@ -1,18 +1,18 @@
 // sass variables
 
 // Theme colors
-$theme-green: #00acac;
-$theme-gray: #f8f9fa;
-$theme-bright-gray: #eceef3;
+$theme-green: #b5401f;
+$theme-gray: #f4efe7;
+$theme-bright-gray: #e6dfd3;
 $theme-dark-gray: #cccccc;
 $theme-athens-gray: #f1f1f2;
-$theme-blue: #2979ff;
+$theme-blue: #b5401f;
 $theme-purple: #727cb6;
 $theme-white: #f6f7f8;
 $theme-light-white: #f0f0f0;
 $theme-light-blue-white: #e8f0fe;
 
-$theme-black: #323232;
+$theme-black: #12100d;
 $theme-light-black: #24292e;
 $theme-orange: #e4853f;
 $theme-yellow: #ffdd57;
@@ -21,15 +21,15 @@ $theme-pink: #ff3860;
 $theme-light-blue: #4a68aa;
 $theme-bright-red: #fb0000;
 
-$primary-color: #2962ff;
-$primary-bg: #2962ff;
+$primary-color: #12100d;
+$primary-bg: #12100d;
 
-$secondary-color: #f8f9fa;
-$secondary-bg: #f8f9fa;
+$secondary-color: #f4efe7;
+$secondary-bg: #f4efe7;
 
-$danger-color: #dc3545;
-$danger-bg: #dc3545;
-$danger-hover-bg: #c3081a;
+$danger-color: #b3261e;
+$danger-bg: #b3261e;
+$danger-hover-bg: #8c1d17;
 
 $dark-bg: $theme-black;
 $dark-hover-bg: $black;
@@ -43,7 +43,7 @@ $indigo: #6610f2 !default;
 $purple: #6f42c1 !default;
 $pink: #e83e8c !default;
 $red: #ff5454;
-$white: #fff;
+$white: #fffdf9;
 $orange: #fabb3d;
 $yellow: #ffc107 !default;
 $green: #79c447;
@@ -52,9 +52,9 @@ $teal: #20c997 !default;
 $cyan: #67c2ef;
 $black: #000;
 
-$font-family: 'Futura', 'Helvetica', 'Poppins';
-$font-family-heading: 'Futura', 'Helvetica', 'Poppins';
-$font-family-body: 'Futura', 'Helvetica', 'Poppins';
+$font-family: 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
+$font-family-heading: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+$font-family-body: 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
 $font-size-x-small: 12px;
 $font-size-small: 13px;
 $font-size-medium: 14px;
@@ -78,44 +78,44 @@ $font-weight-bold: 700;
 // layout variables
 $btn-bg: $white;
 $btn-bg-hover: $primary-bg;
-$font-color: #65676b;
+$font-color: #4a443c;
 $font-light-color: #00000026;
 $font-custom-color: $theme-black;
-$font-subtext-color: $gray;
+$font-subtext-color: #6d665c;
 $font-custom-hover-color: $theme-blue;
 $font-hover-color: $black;
 $font-focus-color: $black;
-$font-heading-color: #262626;
-$border-color-default: #e4e6eb;
+$font-heading-color: #12100d;
+$border-color-default: #ddd5c8;
 $border-color-primary: $theme-bright-gray;
 $border-hover-color: #ced9de;
 $border-focus-color: #bdcbd2;
-$separator-color: #e6e5ea;
+$separator-color: #ddd5c8;
 $dark-overflow-bg: #0006;
 $transparent-bg: #3232321f;
 $transparent-gray-bg: #f1f3f4f5;
 $transparent-white-bg: #f1f1f170;
-$hover-bg: #e3e8ea;
+$hover-bg: #ebe4d8;
 $badge: $red;
 $stars: #adb5bd;
-$stars-active: #ffb302;
+$stars-active: #c8a25a;
 $disabled-bg: #d9dbdea1;
 
-$outline-color: #7aacfe;
+$outline-color: #b5401f;
 $validation-color: #dc3545;
-$outline-box-shadow: 0 0 0 3px #159ce466;
-$box-shadow: 0 0 10px 0 #e6e5ea;
+$outline-box-shadow: 0 0 0 3px #b5401f40;
+$box-shadow: 0 1px 0 0 #ddd5c8;
 $box-shadow-custom: 0 1px #e6e5ea;
 $box-shadow-primary: 0 1px 2px #00000033;
 $box-shadow-secondary: 0 0 2px #00000033;
-$border-radius-default: 3px;
-$border-radius-primary: 5px;
+$border-radius-default: 0;
+$border-radius-primary: 2px;
 $border-radius-circle: 50px;
 $line-height: 1.5;
-$letter-spacing: 0.5px;
+$letter-spacing: 0;
 $border-default: 1px solid $border-color-default;
 $border-primary: 1px solid $border-color-primary;
-$layout-max-width: 1200px;
+$layout-max-width: 1440px;
 $layout-transition-speed: 0.3s !default;
 $layout-transition-higher-speed: 0.6s !default;
 

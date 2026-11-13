@@ -29,8 +29,16 @@ class CategoryShop extends React.PureComponent {
   render() {
     const { products, isLoading, authenticated, updateWishlist } = this.props;
 
+    const slug = this.props.match.params.slug || '';
+
     return (
       <div className='category-shop'>
+        <header className='page-hero'>
+          <p className='eyebrow page-hero__eyebrow'>Category</p>
+          <h1 className='page-hero__title display'>
+            {slug.replace(/-/g, ' ')}
+          </h1>
+        </header>
         {isLoading && <LoadingIndicator />}
         {products && products.length > 0 && (
           <ProductList

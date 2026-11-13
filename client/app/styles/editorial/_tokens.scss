@@ -1,0 +1,77 @@
+// ─────────────────────────────────────────────────────────────
+// Editorial design tokens
+// Warm paper + ink with a single clay accent; Anton display caps,
+// Instrument Serif italics for emphasis, Inter for everything else.
+// ─────────────────────────────────────────────────────────────
+
+:root {
+  // colour
+  --ink: #12100d;
+  --ink-2: #2a2620;
+  --paper: #f4efe7;
+  --paper-2: #ebe4d8;
+  --paper-3: #ddd3c3;
+  --white: #fffdf9;
+  --clay: #b5401f;
+  --clay-2: #8f2f14;
+  --gold: #c8a25a;
+  --muted: #6d665c;
+  --line: rgba(18, 16, 13, 0.14);
+  --line-strong: rgba(18, 16, 13, 0.42);
+  --on-ink-muted: rgba(244, 239, 231, 0.62);
+  --on-ink-line: rgba(244, 239, 231, 0.16);
+  --success: #2f6b3b;
+  --danger: #b3261e;
+
+  // type
+  --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --font-serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  --font-sans: 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
+
+  // motion
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 0.2s;
+  --dur-2: 0.45s;
+  --dur-3: 0.8s;
+  --dur-4: 1.2s;
+
+  // layout
+  --gutter: clamp(16px, 4vw, 56px);
+  --header-h: 76px;
+  --announce-h: 34px;
+  --max: 1440px;
+  --radius: 2px;
+}
+
+@media (max-width: 991px) {
+  :root {
+    --header-h: 64px;
+  }
+}
+
+$bp-sm: 576px;
+$bp-md: 768px;
+$bp-lg: 992px;
+$bp-xl: 1200px;
+
+@mixin below($bp) {
+  @media (max-width: $bp - 1px) {
+    @content;
+  }
+}
+
+@mixin above($bp) {
+  @media (min-width: $bp) {
+    @content;
+  }
+}
+
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}

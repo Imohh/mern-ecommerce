@@ -1,0 +1,401 @@
+// ─────────────────────────────────────────────────────────────
+// Product cards + product detail page
+// ─────────────────────────────────────────────────────────────
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 48px 20px;
+
+  @include below($bp-lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include below($bp-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 12px;
+  }
+}
+
+.product-card {
+  position: relative;
+
+  &__link {
+    display: block;
+    color: var(--ink) !important;
+  }
+
+  &__media {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: var(--paper-2);
+  }
+
+  &__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.4s var(--ease-out), opacity var(--dur-3) var(--ease-out);
+
+    &--alt {
+      opacity: 0;
+    }
+  }
+
+  @media (hover: hover) {
+    &__link:hover &__img {
+      transform: scale(1.06);
+    }
+
+    &.has-alt &__link:hover &__img--alt {
+      opacity: 1;
+    }
+  }
+
+  &__tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 5px 10px;
+    background: var(--ink);
+    color: var(--paper) !important;
+    font-size: 10px !important;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  &__cta {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    padding: 14px;
+    background: var(--paper);
+    color: var(--ink) !important;
+    text-align: center;
+    font-size: 11px !important;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transform: translateY(calc(100% + 12px));
+    transition: transform var(--dur-3) var(--ease-out);
+
+    @media (hover: none) {
+      display: none;
+    }
+  }
+
+  &__link:hover &__cta,
+  &__link:focus-visible &__cta {
+    transform: none;
+  }
+
+  &__info {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-top: 14px;
+
+    @include below($bp-md) {
+      flex-direction: column;
+      gap: 2px;
+    }
+  }
+
+  &__name {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 15px !important;
+    font-weight: 500;
+    line-height: 1.35;
+    text-transform: capitalize;
+    color: var(--ink) !important;
+  }
+
+  &__price {
+    margin: 0;
+    flex-shrink: 0;
+    font-size: 15px !important;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  // wishlist heart sits over the image
+  &__wish {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+
+    .add-to-wishlist {
+      margin: 0;
+    }
+
+    .checkbox {
+      margin: 0;
+    }
+
+    label {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      margin: 0 !important;
+      border-radius: 50%;
+      background: rgba(244, 239, 231, 0.85);
+      backdrop-filter: blur(6px);
+      cursor: pointer;
+      transition: transform var(--dur-2) var(--ease-spring), background-color var(--dur-1) ease;
+
+      &:active {
+        transform: scale(0.85);
+      }
+    }
+
+    .heart-icon {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+// ── product detail page ───────────────────────────────────────
+.pdp {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 20px var(--gutter) 96px;
+
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: start;
+
+    @include below($bp-lg) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__gallery {
+    position: relative;
+  }
+
+  &__images {
+    display: grid;
+    gap: 12px;
+
+    @include below($bp-lg) {
+      display: flex;
+      gap: 0;
+      margin: 0 calc(var(--gutter) * -1);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+  }
+
+  &__image {
+    margin: 0;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--paper-2);
+    animation: curtain 1.2s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 0.12s);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: settle 1.8s var(--ease-out) both;
+      animation-delay: calc(var(--i, 0) * 0.12s);
+    }
+
+    @include below($bp-lg) {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+    }
+  }
+
+  &__dots {
+    display: none;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 14px;
+
+    @include below($bp-lg) {
+      display: flex;
+    }
+
+    span {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--paper-3);
+      transition: width var(--dur-2) var(--ease-out), background-color var(--dur-2) ease;
+
+      &.is-active {
+        width: 22px;
+        background: var(--ink);
+      }
+    }
+  }
+
+  &__sticky {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    animation: fade-up 1s var(--ease-out) 0.25s both;
+  }
+
+  &__brand {
+    color: var(--clay) !important;
+  }
+
+  &__name {
+    margin: -8px 0 0;
+    font-size: clamp(44px, 4.6vw, 76px);
+    line-height: 0.92;
+    color: var(--ink) !important;
+  }
+
+  &__price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  &__price {
+    margin: 0;
+    font-size: 24px !important;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__option-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  &__label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 11px !important;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  &__guide {
+    font-size: 12px !important;
+    color: var(--ink) !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &__assurance {
+    margin: -8px 0 0;
+    font-size: 12px !important;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  &__share {
+    .share-box,
+    ul {
+      display: flex;
+      gap: 6px;
+      padding: 0;
+      margin: 0;
+    }
+  }
+
+  &__custom {
+    align-self: flex-start;
+  }
+
+  &__reviews {
+    margin-top: clamp(64px, 8vw, 120px);
+    padding-top: 48px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  background: transparent;
+  font-size: 12px;
+  color: var(--muted);
+
+  a {
+    color: var(--muted) !important;
+    font-size: 12px !important;
+    text-transform: capitalize;
+
+    @include hover {
+      color: var(--ink) !important;
+    }
+  }
+}
+
+.size-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+
+  &.has-error {
+    animation: shake 0.5s var(--ease-in-out);
+
+    .size-picker__option {
+      border-color: var(--danger) !important;
+    }
+  }
+
+  &__option {
+    height: 52px;
+    border: 1px solid var(--line-strong) !important;
+    border-radius: var(--radius);
+    background: var(--white) !important;
+    color: var(--ink) !important;
+    font-size: 14px !important;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--dur-2) var(--ease-out),
+      color var(--dur-2) var(--ease-out), border-color var(--dur-1) ease,
+      transform var(--dur-1) ease;
+
+    @include hover {
+      border-color: var(--ink) !important;
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+
+    &.is-selected {
+      background: var(--ink) !important;
+      border-color: var(--ink) !important;
+      color: var(--paper) !important;
+    }
+  }
+}

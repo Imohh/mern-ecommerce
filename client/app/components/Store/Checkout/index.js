@@ -57,27 +57,31 @@ const Checkout = props => {
   // }
 
   return (
-    <div className='easy-checkout'>
-      <div className='checkout-actions'>
-        <Button
-          variant='primary'
-          text='Continue shopping'
-          onClick={() => handleShopping()}
-        />
-        {authenticated ? (
-            <Button
-              variant='primary'
-              text='Place Order'
-              onClick={() => handlePayment(user)}
-            />
-        ) : (
-          <Button
-            variant='primary'
-            text='Proceed To Checkout'
-            onClick={() => handleCheckout()}
-          />
-        )}
-      </div>
+    <div className='bag-actions'>
+      {authenticated ? (
+        <button
+          type='button'
+          className='btn btn--solid btn--block'
+          onClick={() => handlePayment(user)}
+        >
+          <span>Place order</span>
+        </button>
+      ) : (
+        <button
+          type='button'
+          className='btn btn--solid btn--block'
+          onClick={() => handleCheckout()}
+        >
+          <span>Proceed to checkout</span>
+        </button>
+      )}
+      <button
+        type='button'
+        className='btn btn--text btn--block'
+        onClick={() => handleShopping()}
+      >
+        <span>Continue shopping</span>
+      </button>
     </div>
   );
 };

@@ -7,7 +7,7 @@
 import React from 'react';
 
 import { connect } from 'react-redux';
-import { Switch, Route } from 'react-router-dom';
+import { Switch, Route, withRouter } from 'react-router-dom';
 // import { Container } from 'reactstrap';
 
 import actions from '../../actions';
@@ -84,16 +84,21 @@ class Application extends React.PureComponent {
   render() {
     return (
       <div className='application'>
+        <a className='skip-link' href='#main'>
+          Skip to content
+        </a>
         <Notification />
         <Navigation />
-      {/*everything works when we are not fetching from the url*/}
-          
-            <div className='wrapper'>
+        {/* keyed by top-level section so each section change replays the page-enter transition,
+            while nested navigation (e.g. /dashboard/orders) keeps its state */}
+        <main
+          id='main'
+          key={this.props.location.pathname.split('/')[1] || 'home'}
+          className='wrapper page-transition'
+        >
               <Switch>
                 <Route exact path='/' component={HomePage} />
-                {/*<div className='shape-page'>*/}
-                  <Route path='/shop' component={Shop} />
-                {/*</div>*/}
+                <Route path='/shop' component={Shop} />
                 <Route path='/sell' component={Sell} />
                 <Route path='/contact' component={Contact} />
                 <Route path='/success' component={Success} />
@@ -129,7 +134,7 @@ class Application extends React.PureComponent {
                 <Route path='/404' component={Page404} />
                 <Route path='*' component={Page404} />
               </Switch>
-            </div>
+        </main>
 
         <Footer />
       </div>
@@ -144,4 +149,4 @@ const mapStateToProps = state => {
   };
 };
 
-export default connect(mapStateToProps, actions)(Application);
+export default withRouter(connect(mapStateToProps, actions)(Application));
